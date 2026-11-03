@@ -1,4 +1,4 @@
-# ClinicConnect: Online Clinic Appointment and Payment System
+# ClinicConnect: Online Clinic Appointment System
 
 **SIA101_Group-2_ClinicAppointmentSystem**
 
