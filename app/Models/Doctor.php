@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Doctor extends Model
 {
+    public const SLOT_MINUTES = 30;
+
     protected $fillable = ['user_id', 'specialization', 'is_active'];
 
     protected function casts(): array
@@ -28,5 +31,45 @@ class Doctor extends Model
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    /**
+     * Free time slots ("H:i") for this doctor on a given date.
+     */
+    public function availableSlots(string $date): array
+    {
+        $day = Carbon::parse($date);
+
+        $schedules = $this->schedules()
+            ->where('available_day', $day->format('l'))   // Monday, Tuesday, ...
+            ->get();
+
+        $taken = $this->appointments()
+            ->whereDate('appointment_date', $day->toDateString())
+            ->whereIn('status', ['pending', 'approved'])
+            ->pluck('appointment_time')
+            ->map(fn ($time) => substr($time, 0, 5))
+            ->all();
+
+        $slots = [];
+
+        foreach ($schedules as $schedule) {
+            $cursor = Carbon::parse($day->toDateString().' '.$schedule->start_time);
+            $end = Carbon::parse($day->toDateString().' '.$schedule->end_time);
+
+            while ($cursor->lt($end)) {
+                $time = $cursor->format('H:i');
+
+                if (! in_array($time, $taken, true) && $cursor->gt(now())) {
+                    $slots[] = $time;
+                }
+
+                $cursor->addMinutes(self::SLOT_MINUTES);
+            }
+        }
+
+        sort($slots);
+
+        return $slots;
     }
 }

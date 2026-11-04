@@ -1,0 +1,139 @@
+<?php
+
+namespace App\Http\Controllers\Patient;
+
+use App\Http\Controllers\Controller;
+use App\Models\Appointment;
+use App\Models\Doctor;
+use App\Models\Patient;
+use App\Models\Service;
+use Carbon\Carbon;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class AppointmentController extends Controller
+{
+    public function index(): View
+    {
+        $appointments = $this->patient()->appointments()
+            ->with(['doctor.user', 'service'])
+            ->orderByDesc('appointment_date')
+            ->orderByDesc('appointment_time')
+            ->paginate(10);
+
+        return view('patient.appointments', compact('appointments'));
+    }
+
+    public function create(Request $request): View
+    {
+        $doctors = Doctor::with('user')->where('is_active', true)->get();
+        $services = Service::where('is_active', true)->get();
+
+        $slots = null;
+        $selectedDoctor = null;
+
+        if ($request->filled('doctor_id') && $request->filled('appointment_date')) {
+            $request->validate([
+                'doctor_id' => ['exists:doctors,id'],
+                'appointment_date' => ['date', 'after_or_equal:today'],
+            ]);
+
+            $selectedDoctor = $doctors->firstWhere('id', (int) $request->doctor_id);
+            $slots = $selectedDoctor
+                ? $selectedDoctor->availableSlots($request->appointment_date)
+                : [];
+        }
+
+        return view('patient.book', compact('doctors', 'services', 'slots', 'selectedDoctor'));
+    }
+
+    // JSON endpoint, so the frontend can load slots with JavaScript if they want
+    public function slots(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'doctor_id' => ['required', 'exists:doctors,id'],
+            'appointment_date' => ['required', 'date', 'after_or_equal:today'],
+        ]);
+
+        $doctor = Doctor::where('is_active', true)->findOrFail($data['doctor_id']);
+
+        return response()->json([
+            'slots' => $doctor->availableSlots($data['appointment_date']),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'doctor_id' => ['required', 'exists:doctors,id'],
+            'service_id' => ['required', 'exists:services,id'],
+            'appointment_date' => ['required', 'date', 'after_or_equal:today'],
+            'appointment_time' => ['required', 'date_format:H:i'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $doctor = Doctor::where('is_active', true)->findOrFail($data['doctor_id']);
+        Service::where('is_active', true)->findOrFail($data['service_id']);
+
+        $date = Carbon::parse($data['appointment_date'])->toDateString();
+
+        // The chosen time must be one of the doctor's free slots
+        if (! in_array($data['appointment_time'], $doctor->availableSlots($date), true)) {
+            return back()->withInput()->withErrors([
+                'appointment_time' => 'That time is not available. Please choose another slot.',
+            ]);
+        }
+
+        try {
+            Appointment::create([
+                'patient_id' => $this->patient()->id,
+                'doctor_id' => $doctor->id,
+                'service_id' => $data['service_id'],
+                'appointment_date' => $date,
+                'appointment_time' => $data['appointment_time'],
+                'status' => 'pending',
+                'notes' => $data['notes'] ?? null,
+                // The unique index on slot_lock is the database-level double-booking guard
+                'slot_lock' => $doctor->id.'-'.$date.'-'.$data['appointment_time'],
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            return back()->withInput()->withErrors([
+                'appointment_time' => 'Sorry, someone just booked that slot. Please pick another time.',
+            ]);
+        }
+
+        // TODO (email step): notify the patient and the doctor
+
+        return redirect()->route('patient.appointments.index')
+            ->with('success', 'Appointment requested. Please wait for the doctor to approve it.');
+    }
+
+    public function cancel(Request $request, Appointment $appointment): RedirectResponse
+    {
+        abort_unless($appointment->patient_id === $this->patient()->id, 403);
+
+        $request->validate(['reason' => ['nullable', 'string', 'max:255']]);
+
+        if (! in_array($appointment->status, ['pending', 'approved'], true)) {
+            return back()->withErrors(['appointment' => 'This appointment can no longer be cancelled.']);
+        }
+
+        $appointment->update([
+            'status' => 'cancelled',
+            'reason' => $request->input('reason'),
+            'slot_lock' => null,   // frees the slot for other patients
+        ]);
+
+        // TODO (email step): notify the doctor
+
+        return back()->with('success', 'Appointment cancelled.');
+    }
+
+    private function patient(): Patient
+    {
+        return auth()->user()->patient ?? abort(403, 'Patient profile not found.');
+    }
+}
