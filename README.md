@@ -2,7 +2,7 @@
 
 **SIA101_Group-2_Medify**
 
-A web-based clinic management system that lets patients book appointments online and lets clinic staff approve or cancel them through an admin dashboard. The system sends email/SMS notifications and supports advance payment through a QR code.
+A web-based clinic management system that lets patients book appointments online and lets clinic staff approve or cancel them through an admin dashboard. The system notifies user through email notifications.
 
 > **Course:** Systems Integration and Architecture 1 (IT 118)
 > **Program:** BSIT, 3rd Year
@@ -23,4 +23,4 @@ A web-based clinic management system that lets patients book appointments online
 - RAMOS, PATRICK C.
 - ORLANES, MIGEL M.
 
-**Instructor:** Mrs. Ma. Cris A. Abaño
+**Instructor:** Mrs. Ma. Cristina A. Abaño
