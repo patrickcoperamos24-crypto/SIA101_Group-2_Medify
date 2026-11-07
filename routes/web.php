@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\Doctor;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Patient;
@@ -45,7 +46,14 @@ Route::middleware(['auth', 'role:doctor'])->prefix('doctor')->name('doctor.')->g
     Route::delete('/schedule/{schedule}', [Doctor\ScheduleController::class, 'destroy'])->name('schedule.destroy');
 });
 
-// Admin area (placeholder until the admin backend step)
+// Admin area
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/dashboard', fn () => 'Admin dashboard (placeholder)')->name('dashboard');
+    Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/appointments', [Admin\AppointmentController::class, 'index'])->name('appointments.index');
+    Route::patch('/appointments/{appointment}/cancel', [Admin\AppointmentController::class, 'cancel'])->name('appointments.cancel');
+
+    Route::resource('patients', Admin\PatientController::class)->only(['index', 'edit', 'update', 'destroy']);
+    Route::resource('doctors', Admin\DoctorController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+    Route::resource('services', Admin\ServiceController::class)->except(['show']);
 });
