@@ -41,7 +41,7 @@ class AppointmentController extends Controller
             'slot_lock' => null,
         ]);
 
-        // TODO (email step): notify the patient and the doctor
+        app(AppointmentNotifier::class)->cancelled($appointment, 'admin');
 
         return back()->with('success', 'Appointment cancelled.');
     }

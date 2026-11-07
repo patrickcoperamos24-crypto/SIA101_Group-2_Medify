@@ -88,7 +88,7 @@ class AppointmentController extends Controller
         }
 
         try {
-            Appointment::create([
+            $appointment = Appointment::create([
                 'patient_id' => $this->patient()->id,
                 'doctor_id' => $doctor->id,
                 'service_id' => $data['service_id'],
@@ -96,7 +96,6 @@ class AppointmentController extends Controller
                 'appointment_time' => $data['appointment_time'],
                 'status' => 'pending',
                 'notes' => $data['notes'] ?? null,
-                // The unique index on slot_lock is the database-level double-booking guard
                 'slot_lock' => $doctor->id.'-'.$date.'-'.$data['appointment_time'],
             ]);
         } catch (UniqueConstraintViolationException) {
@@ -105,6 +104,7 @@ class AppointmentController extends Controller
             ]);
         }
 
+        app(AppointmentNotifier::class)->received($appointment);
         // TODO (email step): notify the patient and the doctor
 
         return redirect()->route('patient.appointments.index')

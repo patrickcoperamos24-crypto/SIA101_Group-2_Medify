@@ -38,7 +38,7 @@ class AppointmentController extends Controller
 
         $appointment->update(['status' => 'approved']);
 
-        // TODO (email step): notify the patient that the appointment was approved
+        app(AppointmentNotifier::class)->approved($appointment);
 
         return back()->with('success', 'Appointment approved.');
     }
@@ -59,7 +59,7 @@ class AppointmentController extends Controller
             'slot_lock' => null,   // frees the slot for other patients
         ]);
 
-        // TODO (email step): notify the patient that the appointment was rejected
+        app(AppointmentNotifier::class)->rejected($appointment);
 
         return back()->with('success', 'Appointment rejected.');
     }
