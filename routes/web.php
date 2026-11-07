@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Doctor;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Patient;
 use Illuminate\Support\Facades\Route;
@@ -30,9 +31,18 @@ Route::middleware(['auth', 'role:patient'])->prefix('patient')->name('patient.')
     Route::patch('/appointments/{appointment}/cancel', [Patient\AppointmentController::class, 'cancel'])->name('appointments.cancel');
 });
 
-// Doctor area (placeholder until the doctor backend step)
+// Doctor area
 Route::middleware(['auth', 'role:doctor'])->prefix('doctor')->name('doctor.')->group(function () {
-    Route::get('/dashboard', fn () => 'Doctor dashboard (placeholder)')->name('dashboard');
+    Route::get('/dashboard', [Doctor\DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/appointments', [Doctor\AppointmentController::class, 'index'])->name('appointments.index');
+    Route::patch('/appointments/{appointment}/approve', [Doctor\AppointmentController::class, 'approve'])->name('appointments.approve');
+    Route::patch('/appointments/{appointment}/reject', [Doctor\AppointmentController::class, 'reject'])->name('appointments.reject');
+    Route::patch('/appointments/{appointment}/complete', [Doctor\AppointmentController::class, 'complete'])->name('appointments.complete');
+
+    Route::get('/schedule', [Doctor\ScheduleController::class, 'index'])->name('schedule.index');
+    Route::post('/schedule', [Doctor\ScheduleController::class, 'store'])->name('schedule.store');
+    Route::delete('/schedule/{schedule}', [Doctor\ScheduleController::class, 'destroy'])->name('schedule.destroy');
 });
 
 // Admin area (placeholder until the admin backend step)
