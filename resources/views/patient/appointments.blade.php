@@ -18,7 +18,7 @@
                 <td>{{ \Carbon\Carbon::parse($a->appointment_time)->format('h:i A') }}</td>
                 <td>{{ $a->doctor->user->name }}</td>
                 <td>{{ $a->service->service_name }}</td>
-                <td>{{ ucfirst($a->status) }}</td>
+                <td>{{ ucfirst($a->status) }} @if ($a->reason) ({{ $a->reason }}) @endif</td>
                 <td>
                     @if (in_array($a->status, ['pending', 'approved']))
                         <form method="POST" action="{{ route('patient.appointments.cancel', $a) }}">
