@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Patient;
 use App\Models\User;
+use App\Services\AppointmentNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -47,6 +48,7 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+
         app(AppointmentNotifier::class)->welcome($user);
 
         return $this->redirectByRole($user);

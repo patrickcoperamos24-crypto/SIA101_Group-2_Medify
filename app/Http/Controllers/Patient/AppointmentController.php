@@ -7,6 +7,7 @@ use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\Service;
+use App\Services\AppointmentNotifier;
 use Carbon\Carbon;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -96,6 +97,7 @@ class AppointmentController extends Controller
                 'appointment_time' => $data['appointment_time'],
                 'status' => 'pending',
                 'notes' => $data['notes'] ?? null,
+                // The unique index on slot_lock is the database-level double-booking guard
                 'slot_lock' => $doctor->id.'-'.$date.'-'.$data['appointment_time'],
             ]);
         } catch (UniqueConstraintViolationException) {
@@ -105,7 +107,6 @@ class AppointmentController extends Controller
         }
 
         app(AppointmentNotifier::class)->received($appointment);
-        // TODO (email step): notify the patient and the doctor
 
         return redirect()->route('patient.appointments.index')
             ->with('success', 'Appointment requested. Please wait for the doctor to approve it.');
@@ -127,7 +128,7 @@ class AppointmentController extends Controller
             'slot_lock' => null,   // frees the slot for other patients
         ]);
 
-        // TODO (email step): notify the doctor
+        app(AppointmentNotifier::class)->cancelled($appointment, 'patient');
 
         return back()->with('success', 'Appointment cancelled.');
     }
