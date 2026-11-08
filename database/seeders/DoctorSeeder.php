@@ -33,23 +33,57 @@ class DoctorSeeder extends Seeder
                 'days' => ['Monday', 'Tuesday', 'Thursday'],
                 'start' => '10:00', 'end' => '15:00',
             ],
+            [
+                'name' => 'Dr. Daniel Garcia',
+                'email' => 'daniel.garcia@medify.test',
+                'specialization' => 'Cardiology',
+                'days' => ['Monday', 'Wednesday', 'Friday'],
+                'start' => '09:00', 'end' => '14:00',
+            ],
+            [
+                'name' => 'Dr. Sofia Mendoza',
+                'email' => 'sofia.mendoza@medify.test',
+                'specialization' => 'Dermatology',
+                'days' => ['Tuesday', 'Thursday', 'Friday'],
+                'start' => '10:00', 'end' => '16:00',
+            ],
+            [
+                'name' => 'Dr. Rafael Torres',
+                'email' => 'rafael.torres@medify.test',
+                'specialization' => 'Obstetrics and Gynecology',
+                'days' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+                'start' => '08:00', 'end' => '12:00',
+            ],
         ];
 
         foreach ($doctors as $d) {
             $user = User::firstOrCreate(
                 ['email' => $d['email']],
-                ['name' => $d['name'], 'password' => 'password', 'role' => 'doctor']
+                [
+                    'name' => $d['name'],
+                    'password' => 'password',
+                    'role' => 'doctor',
+                ]
             );
 
             $doctor = Doctor::firstOrCreate(
                 ['user_id' => $user->id],
-                ['specialization' => $d['specialization'], 'is_active' => true]
+                [
+                    'specialization' => $d['specialization'],
+                    'is_active' => true,
+                ]
             );
 
             foreach ($d['days'] as $day) {
                 Schedule::firstOrCreate(
-                    ['doctor_id' => $doctor->id, 'available_day' => $day],
-                    ['start_time' => $d['start'], 'end_time' => $d['end']]
+                    [
+                        'doctor_id' => $doctor->id,
+                        'available_day' => $day,
+                    ],
+                    [
+                        'start_time' => $d['start'],
+                        'end_time' => $d['end'],
+                    ]
                 );
             }
         }
