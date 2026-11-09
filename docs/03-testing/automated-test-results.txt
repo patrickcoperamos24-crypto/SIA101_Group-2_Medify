@@ -1,0 +1,65 @@
+
+   PASS  Tests\Feature\AdminActionsTest
+  ✓ admin can cancel an appointment and free the slot                                                                                                                                                        1.72s  
+  ✓ admin cannot cancel a completed appointment                                                                                                                                                              0.06s  
+  ✓ admin can filter appointments by status                                                                                                                                                                  0.07s  
+  ✓ admin can add a doctor who can log in                                                                                                                                                                    0.11s  
+  ✓ admin can deactivate a doctor and patients stop seeing them                                                                                                                                              0.06s  
+  ✓ service with appointments cannot be deleted                                                                                                                                                              0.07s  
+  ✓ admin can create and delete an unused service                                                                                                                                                            0.04s  
+  ✓ admin can delete a patient account                                                                                                                                                                       0.06s  
+
+   PASS  Tests\Feature\AuthTest
+  ✓ admin login goes to admin dashboard                                                                                                                                                                      0.07s  
+  ✓ doctor login goes to doctor dashboard                                                                                                                                                                    0.04s  
+  ✓ patient login goes to patient dashboard                                                                                                                                                                  0.03s  
+  ✓ wrong password is rejected                                                                                                                                                                               0.26s  
+  ✓ registration creates a patient profile and logs in                                                                                                                                                       0.04s  
+  ✓ passwords are stored hashed                                                                                                                                                                              0.04s  
+  ✓ duplicate email cannot register                                                                                                                                                                          0.04s  
+  ✓ logout ends the session                                                                                                                                                                                  0.04s  
+
+   PASS  Tests\Feature\BookingTest
+  ✓ patient can book an available slot                                                                                                                                                                       0.22s  
+  ✓ two patients cannot book the same slot                                                                                                                                                                   0.07s  
+  ✓ database blocks duplicate slot locks                                                                                                                                                                     0.05s  
+  ✓ past dates are rejected                                                                                                                                                                                  0.05s  
+  ✓ time outside the schedule is rejected                                                                                                                                                                    0.06s  
+  ✓ inactive doctor cannot be booked                                                                                                                                                                         0.07s  
+  ✓ patient can cancel and the slot is freed                                                                                                                                                                 0.06s  
+  ✓ patient cannot cancel someone elses appointment                                                                                                                                                          0.06s  
+
+   PASS  Tests\Feature\DoctorActionsTest
+  ✓ doctor can approve a pending appointment                                                                                                                                                                 0.07s  
+  ✓ doctor can reject with a reason and free the slot                                                                                                                                                        0.08s  
+  ✓ rejection requires a reason                                                                                                                                                                              0.08s  
+  ✓ doctor can complete only an approved appointment                                                                                                                                                         0.06s  
+  ✓ doctor cannot act on another doctors appointment                                                                                                                                                         0.06s  
+  ✓ already processed appointments cannot be approved again                                                                                                                                                  0.05s  
+  ✓ doctor can add a schedule but not an overlapping one                                                                                                                                                     0.06s  
+
+   PASS  Tests\Feature\EmailNotificationTest
+  ✓ welcome email is sent on registration                                                                                                                                                                    0.07s  
+  ✓ booking emails the patient and the doctor                                                                                                                                                                0.08s  
+  ✓ approval emails the patient                                                                                                                                                                              0.11s  
+  ✓ rejection emails the patient                                                                                                                                                                             0.12s  
+  ✓ patient cancellation emails the doctor only                                                                                                                                                              0.06s  
+  ✓ admin cancellation emails both                                                                                                                                                                           0.09s  
+  ✓ booking still succeeds when the mail server is down                                                                                                                                                      0.22s  
+
+   PASS  Tests\Feature\RoleAccessTest
+  ✓ guests are sent to login                                                                                                                                                                                 0.05s  
+  ✓ patient cannot open doctor or admin pages                                                                                                                                                                0.06s  
+  ✓ doctor cannot open patient or admin pages                                                                                                                                                                0.07s  
+  ✓ admin cannot open patient or doctor pages                                                                                                                                                                0.06s  
+  ✓ each role can open its own dashboard                                                                                                                                                                     0.08s  
+
+   PASS  Tests\Feature\SlotAvailabilityTest
+  ✓ slots are generated from the schedule                                                                                                                                                                    0.04s  
+  ✓ a booked slot is removed                                                                                                                                                                                 0.08s  
+  ✓ cancelled and rejected slots are free again                                                                                                                                                              0.07s  
+  ✓ a day without schedule has no slots                                                                                                                                                                      0.07s  
+
+  Tests:    47 passed (118 assertions)
+  Duration: 5.65s
+
