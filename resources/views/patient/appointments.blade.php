@@ -101,4 +101,36 @@
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit"
-                                                class="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50"></button>
+                                                class="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50">
+                                                Cancel
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="text-sm text-slate-400">No action</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <div class="px-6 py-16 text-center">
+                <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-2xl text-blue-700">
+                    +
+                </div>
+                <h3 class="mt-5 text-lg font-bold text-slate-900">No appointments yet</h3>
+                <p class="mt-2 text-sm text-slate-500">Your appointment history will appear here once you book a visit.</p>
+                <a href="{{ route('patient.appointments.create') }}"
+                    class="mt-6 inline-flex rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800">
+                    Book your first appointment
+                </a>
+            </div>
+        @endif
+    </div>
+
+    <div class="mt-6">
+        {{ $appointments->links() }}
+    </div>
+</div>
+@endsection
