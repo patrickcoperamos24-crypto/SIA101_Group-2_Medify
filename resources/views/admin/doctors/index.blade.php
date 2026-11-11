@@ -1,18 +1,32 @@
 @extends('layouts.admin')
 @section('title', 'Doctors')
 @section('content')
-    <h1>Doctors</h1>
-    <p><a href="{{ route('admin.doctors.create') }}">+ Add doctor</a></p>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h1>Doctors</h1>
+            <p class="mb-0 mt-1">Manage doctor accounts and see who is available for booking.</p>
+        </div>
+        <a href="{{ route('admin.doctors.create') }}"
+            class="inline-flex items-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 hover:no-underline">
+            + Add doctor
+        </a>
+    </div>
 
-    <table border="1" cellpadding="6">
+    <table>
         <tr><th>Name</th><th>Email</th><th>Specialization</th><th>Schedules</th><th>Status</th><th>Action</th></tr>
         @forelse ($doctors as $d)
             <tr>
-                <td>{{ $d->user->name }}</td>
+                <td class="font-semibold text-slate-900">{{ $d->user->name }}</td>
                 <td>{{ $d->user->email }}</td>
                 <td>{{ $d->specialization }}</td>
                 <td>{{ $d->schedules_count }}</td>
-                <td>{{ $d->is_active ? 'Active' : 'Inactive' }}</td>
+                <td>
+                    <span @class([
+                        'inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset',
+                        'bg-green-50 text-green-700 ring-green-200' => $d->is_active,
+                        'bg-slate-100 text-slate-600 ring-slate-200' => ! $d->is_active,
+                    ])>{{ $d->is_active ? 'Active' : 'Inactive' }}</span>
+                </td>
                 <td><a href="{{ route('admin.doctors.edit', $d) }}">Edit</a></td>
             </tr>
         @empty
