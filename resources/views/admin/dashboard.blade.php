@@ -5,12 +5,6 @@
     <p>Overview of clinic activity.</p>
 
     @php
-        $cards = [
-            ['Appointments today', $stats['today'], 'text-blue-700'],
-            ['Pending requests', $stats['pending'], 'text-amber-600'],
-            ['Approved', $stats['approved'], 'text-green-600'],
-            ['Total appointments', $stats['total'], 'text-slate-900'],
-        ];
         $totals = [
             ['Patients', $stats['patients']],
             ['Active doctors', $stats['doctors']],
@@ -19,15 +13,13 @@
     @endphp
 
     <div class="my-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        @foreach ($cards as [$label, $value, $color])
-            <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                <div class="text-sm font-medium text-slate-500">{{ $label }}</div>
-                <div class="mt-2 text-3xl font-bold {{ $color }}">{{ $value }}</div>
-            </div>
-        @endforeach
+        <x-stat-tile label="Appointments today" :value="$stats['today']" tone="blue" :delay="0" />
+        <x-stat-tile label="Pending requests" :value="$stats['pending']" tone="amber" :delay="80" />
+        <x-stat-tile label="Approved" :value="$stats['approved']" tone="green" :delay="160" />
+        <x-stat-tile label="Total appointments" :value="$stats['total']" tone="rose" :delay="240" />
     </div>
 
-    <div class="grid divide-y divide-slate-200 rounded-xl bg-white shadow-sm ring-1 ring-slate-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+    <div class="grid divide-y divide-slate-200 rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         @foreach ($totals as [$label, $value])
             <div class="flex items-baseline justify-between px-5 py-4">
                 <span class="text-sm text-slate-500">{{ $label }}</span>

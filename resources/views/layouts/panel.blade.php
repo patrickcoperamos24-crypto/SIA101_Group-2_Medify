@@ -31,7 +31,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+<body class="min-h-screen bg-[#eef1f8] font-sans text-slate-800 antialiased">
 
     {{-- Mobile top bar --}}
     <header class="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
@@ -47,8 +47,8 @@
 
     {{-- Sidebar --}}
     <aside id="sidebar"
-        class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform lg:translate-x-0">
-        <a href="{{ $home }}" class="flex items-center gap-3 px-6 py-6">
+        class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-white shadow-xl transition-transform duration-300 lg:inset-y-4 lg:left-4 lg:w-60 lg:translate-x-0 lg:rounded-3xl lg:shadow-sm">
+            <a href="{{ $home }}" class="flex items-center gap-3 px-6 py-6">
             <span class="flex size-10 items-center justify-center rounded-xl bg-blue-700 text-xl font-bold text-white">M</span>
             <span>
                 <span class="block text-xl font-bold leading-tight tracking-tight text-slate-900">Medify</span>
@@ -95,9 +95,9 @@
     </aside>
 
     {{-- Page content --}}
-    <main class="lg:pl-64">
-        <div class="panel-content mx-auto max-w-6xl overflow-x-auto px-5 py-8 sm:px-8">
-
+        <main class="lg:pl-72">
+        <div class="panel-content animate-fade-up mx-auto max-w-6xl overflow-x-auto px-5 py-8 sm:px-8">
+            
             @if (session('success'))
                 <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-5 py-3 text-sm font-medium text-green-800">
                     {{ session('success') }}

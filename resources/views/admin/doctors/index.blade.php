@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Doctors')
 @section('content')
-    <div class="flex flex-wrap items-end justify-between gap-3">
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
             <h1>Doctors</h1>
             <p class="mb-0 mt-1">Manage doctor accounts and see who is available for booking.</p>
