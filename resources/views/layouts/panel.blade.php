@@ -96,8 +96,8 @@
 
     {{-- Page content --}}
         <main class="lg:pl-72">
-        <div class="panel-content animate-fade-up mx-auto max-w-6xl overflow-x-auto px-5 py-8 sm:px-8">
-            
+        <div class="panel-content animate-fade-up max-w-7xl overflow-x-auto px-5 py-8 sm:px-8">
+                        
             @if (session('success'))
                 <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-5 py-3 text-sm font-medium text-green-800">
                     {{ session('success') }}
