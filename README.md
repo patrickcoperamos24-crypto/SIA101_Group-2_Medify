@@ -24,3 +24,7 @@ A web-based clinic management system that lets patients book appointments online
 - ORLANES, MIGEL M.
 
 **Instructor:** Mrs. Ma. Cristina A. Abaño
+
+
+
+Medify is a student project created for IT 118 (Systems Integration and Architecture 1) at Bicol University Polangui. The name and logo are used for academic purposes only, and the logo is an original design. Any resemblance to other products or companies is coincidental.
