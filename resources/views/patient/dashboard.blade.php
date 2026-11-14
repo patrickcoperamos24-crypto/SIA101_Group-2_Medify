@@ -52,10 +52,9 @@
                                            $days = $d->schedules->pluck('available_day')->unique()->map(fn ($x) => substr($x, 0, 3))->implode(', ');
                                        @endphp
                                        <article class="w-56 shrink-0 rounded-3xl {{ $tints[$i % 4] }} p-4 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-                                           <div class="rounded-2xl bg-white/70 pt-3">
-                                               <x-doctor-avatar :seed="$d->id" class="animate-float mx-auto size-28"
-                                                   style="animation-delay: -{{ $i * 1.3 }}s" />
-                                       </div>
+                                            <x-doctor-photo :doctor="$d" size="h-36 w-full" rounded="rounded-2xl" bg="bg-white/70"
+                                                :float="true" :delay="$i * 1.3" />
+
                                             <h3 class="mt-3 font-extrabold text-slate-900">{{ $d->user->name }}</h3>
                                             <p class="text-sm text-slate-600">{{ $d->specialization }}</p>
 
@@ -97,9 +96,8 @@
                 @forelse ($upcoming as $a)
                     <a href="{{ route('patient.appointments.index') }}"
                         class="group flex items-center gap-4 rounded-2xl p-3 transition hover:bg-slate-50">
-                        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-blue-50 font-bold text-blue-700">
-                            {{ strtoupper(substr(str_replace('Dr. ', '', $a->doctor->user->name), 0, 1)) }}
-                        </span>
+                        <x-doctor-photo :doctor="$a->doctor" size="size-11" />
+                        
                         <div class="min-w-0 flex-1">
                             <p class="truncate font-bold text-slate-900">{{ $a->doctor->user->name }}</p>
                             <p class="truncate text-sm text-slate-500">

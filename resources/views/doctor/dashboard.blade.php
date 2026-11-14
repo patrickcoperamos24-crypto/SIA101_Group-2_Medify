@@ -1,8 +1,14 @@
 @extends('layouts.doctor')
 @section('title', 'Dashboard')
 @section('content')
-    <h1>Welcome, {{ auth()->user()->name }}</h1>
-    <p>Here is your day at a glance.</p>
+
+    <div class="flex items-center gap-4">
+        <x-doctor-photo :doctor="auth()->user()->doctor" size="size-16" />
+        <div>
+            <h1>Welcome, {{ auth()->user()->name }}</h1>
+            <p class="mb-0 mt-1">Here is your day at a glance. <a href="{{ route('doctor.profile.edit') }}">Change photo</a></p>
+        </div>
+    </div>
 
     <div class="my-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <x-stat-tile label="Today" :value="$counts['today']" tone="blue" :delay="0" />

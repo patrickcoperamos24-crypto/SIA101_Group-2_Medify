@@ -31,9 +31,7 @@
 
                     <div class="p-6">
                         <div class="flex items-center gap-4">
-                            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-xl font-bold text-blue-700">
-                                {{ strtoupper(substr($doctor->user->name, 0, 1)) }}
-                            </div>
+                            <x-doctor-photo :doctor="$doctor" size="size-14" rounded="rounded-2xl" />
 
                             <div class="min-w-0">
                                 <h2 class="truncate text-lg font-bold text-slate-900">

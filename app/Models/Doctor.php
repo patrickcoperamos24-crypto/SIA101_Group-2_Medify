@@ -11,11 +11,22 @@ class Doctor extends Model
 {
     public const SLOT_MINUTES = 30;
 
-    protected $fillable = ['user_id', 'specialization', 'is_active'];
-
+    protected $fillable = ['user_id', 'specialization', 'photo_path', 'is_active'];
     protected function casts(): array
     {
         return ['is_active' => 'boolean'];
+    }
+        /**
+     * Public URL of the doctor's photo, or null when none is uploaded.
+     * The ?v= part changes on every upload, so browsers never show an old photo.
+     */
+    public function getPhotoUrlAttribute(): ?string
+    {
+        if (! $this->photo_path) {
+            return null;
+        }
+
+        return asset('storage/'.$this->photo_path).'?v='.$this->updated_at?->timestamp;
     }
 
     public function user(): BelongsTo
