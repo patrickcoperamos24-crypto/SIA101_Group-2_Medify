@@ -9,6 +9,46 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Softer indigo-blue brand colour, applied everywhere blue is used */
+    --color-blue-50: #eef0ff;
+    --color-blue-100: #dfe3ff;
+    --color-blue-600: #4f5bdc;
+    --color-blue-700: #4350cc;
+    --color-blue-800: #3640b0;
+    --color-blue-900: #2b3490;
+
+    --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-marquee: marquee 40s linear infinite;
+
+    @keyframes fade-up {
+        from {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    @keyframes float {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-8px);
+        }
+    }
+        @keyframes marquee {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-50%);
+        }
+    }
 }
 
 /*
@@ -102,5 +142,43 @@
     /* Pagination spacing */
     .panel-content nav[role='navigation'] {
         @apply mt-4;
+    }
+        /* Page-level forms become cards.
+       Forms with fields (<p> rows) are stacked; the rest are one inline row. */
+    .panel-content > form {
+        @apply my-5 rounded-xl bg-white shadow-sm ring-1 ring-slate-200;
+    }
+    .panel-content > form:has(p) {
+        @apply max-w-xl p-6;
+    }
+    .panel-content > form:not(:has(p)) {
+        @apply flex flex-wrap items-center gap-3 p-4;
+    }
+    .panel-content form > button {
+        @apply mt-2;
+    }
+    .panel-content form > button + a {
+        @apply ml-3;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+.no-scrollbar {
+    scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }

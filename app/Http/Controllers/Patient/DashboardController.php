@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Patient;
 
 use App\Http\Controllers\Controller;
+use App\Models\Doctor;
+use Carbon\Carbon;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -26,6 +28,23 @@ class DashboardController extends Controller
             'total' => $patient->appointments()->count(),
         ];
 
-        return view('patient.dashboard', compact('upcoming', 'counts'));
+        $doctors = Doctor::with(['user', 'schedules'])
+            ->where('is_active', true)
+            ->get();
+
+        // Dates shown as markers on the calendar widget
+        $calendar = $patient->appointments()
+            ->with('doctor.user')
+            ->whereIn('status', ['pending', 'approved'])
+            ->get()
+            ->map(fn ($a) => [
+                'date' => $a->appointment_date->format('Y-m-d'),
+                'time' => Carbon::parse($a->appointment_time)->format('h:i A'),
+                'doctor' => $a->doctor->user->name,
+                'status' => ucfirst($a->status),
+            ])
+            ->values();
+
+        return view('patient.dashboard', compact('upcoming', 'counts', 'doctors', 'calendar'));
     }
 }

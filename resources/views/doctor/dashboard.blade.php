@@ -1,29 +1,24 @@
 @extends('layouts.doctor')
 @section('title', 'Dashboard')
 @section('content')
-    <h1>Welcome, {{ auth()->user()->name }}</h1>
-    <p>Here is your day at a glance.</p>
 
-    @php
-        $cards = [
-            ['Today', $counts['today'], 'text-blue-700'],
-            ['Pending requests', $counts['pending'], 'text-amber-600'],
-            ['Upcoming approved', $counts['upcoming'], 'text-green-600'],
-            ['Completed', $counts['completed'], 'text-slate-900'],
-        ];
-    @endphp
+    <div class="flex items-center gap-4">
+        <x-doctor-photo :doctor="auth()->user()->doctor" size="size-16" />
+        <div>
+            <h1>Welcome, {{ auth()->user()->name }}</h1>
+            <p class="mb-0 mt-1">Here is your day at a glance. <a href="{{ route('doctor.profile.edit') }}">Change photo</a></p>
+        </div>
+    </div>
 
     <div class="my-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        @foreach ($cards as [$label, $value, $color])
-            <div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-                <div class="text-sm font-medium text-slate-500">{{ $label }}</div>
-                <div class="mt-2 text-3xl font-bold {{ $color }}">{{ $value }}</div>
-            </div>
-        @endforeach
+        <x-stat-tile label="Today" :value="$counts['today']" tone="blue" :delay="0" />
+        <x-stat-tile label="Pending requests" :value="$counts['pending']" tone="amber" :delay="80" />
+        <x-stat-tile label="Upcoming approved" :value="$counts['upcoming']" tone="green" :delay="160" />
+        <x-stat-tile label="Completed" :value="$counts['completed']" tone="rose" :delay="240" />
     </div>
 
     @if ($counts['pending'] > 0)
-        <div class="rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-800">
+        <div class="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-800">
             You have {{ $counts['pending'] }} appointment {{ \Illuminate\Support\Str::plural('request', $counts['pending']) }} waiting for your decision.
             <a href="{{ route('doctor.appointments.index', ['status' => 'pending']) }}">Review requests</a>
         </div>

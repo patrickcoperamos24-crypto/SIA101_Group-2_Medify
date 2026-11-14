@@ -2,6 +2,7 @@
 @section('title', 'My schedule')
 @section('content')
     <h1>My Schedule</h1>
+    <p>Set the days and hours patients can book you. Appointments are booked in 30-minute slots.</p>
 
     <form method="POST" action="{{ route('doctor.schedule.store') }}">
         @csrf
@@ -11,15 +12,16 @@
             @endforeach
         </select>
         <input type="time" name="start_time" value="{{ old('start_time') }}" required>
+        <span class="text-slate-500">to</span>
         <input type="time" name="end_time" value="{{ old('end_time') }}" required>
         <button>Add availability</button>
     </form>
 
-    <table border="1" cellpadding="6">
+    <table>
         <tr><th>Day</th><th>From</th><th>To</th><th>Action</th></tr>
         @forelse ($schedules as $s)
             <tr>
-                <td>{{ $s->available_day }}</td>
+                <td class="font-semibold text-slate-900">{{ $s->available_day }}</td>
                 <td>{{ substr($s->start_time, 0, 5) }}</td>
                 <td>{{ substr($s->end_time, 0, 5) }}</td>
                 <td>

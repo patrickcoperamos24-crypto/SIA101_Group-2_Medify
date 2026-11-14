@@ -44,6 +44,10 @@ Route::middleware(['auth', 'role:doctor'])->prefix('doctor')->name('doctor.')->g
     Route::get('/schedule', [Doctor\ScheduleController::class, 'index'])->name('schedule.index');
     Route::post('/schedule', [Doctor\ScheduleController::class, 'store'])->name('schedule.store');
     Route::delete('/schedule/{schedule}', [Doctor\ScheduleController::class, 'destroy'])->name('schedule.destroy');
+
+    Route::get('/profile', [Doctor\ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profile/photo', [Doctor\ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
+    Route::delete('/profile/photo', [Doctor\ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
 });
 
 // Admin area
