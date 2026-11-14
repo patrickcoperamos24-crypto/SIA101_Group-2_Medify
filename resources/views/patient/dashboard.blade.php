@@ -24,40 +24,67 @@
                 <x-stat-tile label="All appointments" :value="$counts['total']" tone="blue" :delay="160" />
             </div>
 
-            {{-- Doctors carousel --}}
-            <section x-data="carousel" @mouseenter="stop()" @mouseleave="play()">
-                <div class="mb-3 flex items-center justify-between">
-                    <h2 class="text-lg font-extrabold text-slate-900">Our doctors</h2>
-                    <div class="flex gap-2">
-                        <button type="button" @click="prev()" aria-label="Previous doctor"
-                            class="flex size-9 items-center justify-center rounded-full bg-white text-lg text-slate-600 shadow-sm transition hover:bg-blue-700 hover:text-white">&lsaquo;</button>
-                        <button type="button" @click="next()" aria-label="Next doctor"
-                            class="flex size-9 items-center justify-center rounded-full bg-white text-lg text-slate-600 shadow-sm transition hover:bg-blue-700 hover:text-white">&rsaquo;</button>
-                    </div>
-                </div>
+        {{-- Doctors: auto-scrolling showcase --}}
+        @php
+            $showcase = collect();
+            while ($doctors->isNotEmpty() && $showcase->count() < 6) {
+                $showcase = $showcase->concat($doctors);
+                }
+                $todayName = now()->format('l');
+                $tints = ['bg-emerald-50', 'bg-rose-50', 'bg-blue-50', 'bg-amber-50'];
+            @endphp
 
-                <div x-ref="track" class="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-4 pt-1">
-                    @forelse ($doctors as $i => $d)
-                        @php
-                            $tint = ['bg-emerald-50', 'bg-rose-50', 'bg-blue-50', 'bg-amber-50'][$i % 4];
-                            $days = $d->schedules->pluck('available_day')->unique()->map(fn ($x) => substr($x, 0, 3))->implode(', ');
-                        @endphp
-                        <article class="w-64 shrink-0 snap-start rounded-3xl {{ $tint }} p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-                            <div class="flex size-14 items-center justify-center rounded-2xl bg-white text-xl font-extrabold text-blue-700 shadow-sm">
-                                {{ strtoupper(substr(str_replace('Dr. ', '', $d->user->name), 0, 1)) }}
-                            </div>
-                            <h3 class="mt-4 font-extrabold text-slate-900">{{ $d->user->name }}</h3>
-                            <p class="text-sm text-slate-600">{{ $d->specialization }}</p>
-                            <p class="mt-3 text-xs font-semibold text-slate-500">{{ $days ?: 'No schedule yet' }}</p>
-                            <a href="{{ route('patient.appointments.create', ['doctor_id' => $d->id]) }}"
-                                class="mt-4 inline-flex rounded-xl bg-white px-4 py-2 text-sm font-bold text-blue-700 shadow-sm transition hover:bg-blue-700 hover:text-white">
-                                Book now
-                            </a>
-                        </article>
-                    @empty
-                        <p class="text-sm text-slate-500">No doctors available yet.</p>
-                    @endforelse
-                </div>
+        <section>
+            <div class="mb-3 flex items-center justify-between">
+                <h2 class="text-lg font-extrabold text-slate-900">Meet our doctors</h2>
+                <a href="{{ route('patient.doctors.index') }}" class="text-sm font-semibold text-blue-700 hover:underline">View all</a>
+            </div>
+
+        @if ($showcase->isNotEmpty())
+                <div class="overflow-hidden [-webkit-mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] motion-reduce:overflow-x-auto">
+                    <div class="flex w-max animate-marquee py-2 hover:[animation-play-state:paused] motion-reduce:animate-none"
+                           style="animation-duration: {{ $showcase->count() * 6 }}s">
+                           @foreach ([0, 1] as $copy)
+                               <div class="flex gap-5 pr-5" @if ($copy) aria-hidden="true" @endif>
+                                   @foreach ($showcase as $i => $d)
+                                       @php
+                                           $availableToday = $d->schedules->contains('available_day', $todayName);
+                                           $days = $d->schedules->pluck('available_day')->unique()->map(fn ($x) => substr($x, 0, 3))->implode(', ');
+                                       @endphp
+                                       <article class="w-56 shrink-0 rounded-3xl {{ $tints[$i % 4] }} p-4 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                                           <div class="rounded-2xl bg-white/70 pt-3">
+                                               <x-doctor-avatar :seed="$d->id" class="animate-float mx-auto size-28"
+                                                   style="animation-delay: -{{ $i * 1.3 }}s" />
+                                       </div>
+                                            <h3 class="mt-3 font-extrabold text-slate-900">{{ $d->user->name }}</h3>
+                                            <p class="text-sm text-slate-600">{{ $d->specialization }}</p>
+
+                                            @if ($availableToday)
+                                                <p class="mt-2 flex items-center gap-2 text-xs font-semibold text-emerald-700">
+                                                    <span class="relative flex size-2">
+                                                        <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                                                        <span class="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
+                                                    </span>
+                                                    Available today
+                                                </p>
+                                            @else
+                                                <p class="mt-2 text-xs font-semibold text-slate-500">{{ $days ?: 'No schedule yet' }}</p>
+                                            @endif
+
+                                            <a href="{{ route('patient.appointments.create', ['doctor_id' => $d->id]) }}"
+                                                @if ($copy) tabindex="-1" @endif
+                                                class="mt-3 inline-flex rounded-xl bg-white px-4 py-2 text-sm font-bold text-blue-700 shadow-sm transition hover:bg-blue-700 hover:text-white">
+                                                Book now
+                                            </a>
+                                        </article>
+                                    @endforeach
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @else
+                    <p class="text-sm text-slate-500">No doctors available yet.</p>
+                @endif
             </section>
 
             {{-- Upcoming schedule --}}

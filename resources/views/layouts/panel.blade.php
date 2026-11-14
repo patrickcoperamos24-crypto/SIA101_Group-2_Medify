@@ -35,10 +35,10 @@
 
     {{-- Mobile top bar --}}
     <header class="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
-        <a href="{{ $home }}" class="flex items-center gap-2 text-lg font-bold text-slate-900">
-            <span class="flex size-8 items-center justify-center rounded-lg bg-blue-700 text-white">M</span>
-            Medify
+        <a href="{{ $home }}" aria-label="Medify home">
+            <x-logo :size="32" text-class="text-lg" />
         </a>
+        
         <button type="button" onclick="document.getElementById('sidebar').classList.toggle('-translate-x-full')"
             class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700" aria-label="Open menu">
             Menu
@@ -49,7 +49,7 @@
     <aside id="sidebar"
         class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-white shadow-xl transition-transform duration-300 lg:inset-y-4 lg:left-4 lg:w-60 lg:translate-x-0 lg:rounded-3xl lg:shadow-sm">
             <a href="{{ $home }}" class="flex items-center gap-3 px-6 py-6">
-            <span class="flex size-10 items-center justify-center rounded-xl bg-blue-700 text-xl font-bold text-white">M</span>
+            <x-logo :text="false" />
             <span>
                 <span class="block text-xl font-bold leading-tight tracking-tight text-slate-900">Medify</span>
                 <span class="block text-xs text-slate-500">{{ $portal }}</span>
@@ -97,7 +97,7 @@
     {{-- Page content --}}
         <main class="lg:pl-72">
         <div class="panel-content animate-fade-up max-w-7xl overflow-x-auto px-5 py-8 sm:px-8">
-                        
+
             @if (session('success'))
                 <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-5 py-3 text-sm font-medium text-green-800">
                     {{ session('success') }}

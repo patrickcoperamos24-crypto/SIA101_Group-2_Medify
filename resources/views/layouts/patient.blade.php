@@ -25,10 +25,10 @@
 
     {{-- Mobile top bar --}}
     <header class="sticky top-0 z-30 flex items-center justify-between bg-white/90 px-4 py-3 shadow-sm backdrop-blur lg:hidden">
-        <a href="{{ route('patient.dashboard') }}" class="flex items-center gap-2 text-lg font-extrabold text-slate-900">
-            <span class="flex size-8 items-center justify-center rounded-lg bg-blue-700 text-white">M</span>
-            Medify
+        <a href="{{ route('patient.dashboard') }}" aria-label="Medify home">
+            <x-logo :size="32" text-class="text-lg" />
         </a>
+
         <button type="button" @click="open = !open" aria-label="Toggle menu"
             class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700">
             Menu
@@ -42,9 +42,8 @@
     <aside :class="open ? 'translate-x-0' : '-translate-x-full'"
         class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col gap-6 overflow-y-auto bg-white p-5 shadow-xl transition-transform duration-300 lg:inset-y-4 lg:left-4 lg:w-60 lg:translate-x-0 lg:rounded-3xl lg:shadow-sm">
 
-        <a href="{{ route('patient.dashboard') }}" class="flex items-center gap-2.5 px-1">
-            <span class="flex size-10 items-center justify-center rounded-xl bg-blue-700 text-xl font-extrabold text-white">M</span>
-            <span class="text-2xl font-extrabold tracking-tight text-slate-900">Medify<span class="text-blue-700">.</span></span>
+        <a href="{{ route('patient.dashboard') }}" class="px-1" aria-label="Medify home">
+            <x-logo />
         </a>
 
         <a href="{{ route('patient.appointments.create') }}"

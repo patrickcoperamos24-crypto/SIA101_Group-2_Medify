@@ -29,11 +29,8 @@
 
     <header class="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3">
-            <a href="{{ $isPatient ? route('patient.dashboard') : route('login') }}" class="flex items-center gap-2">
-                <span class="flex size-10 items-center justify-center rounded-xl bg-blue-700 text-xl font-bold text-white">M</span>
-                <span class="text-2xl font-bold tracking-tight text-slate-900">
-                    Medify<span class="text-blue-700">.</span>
-                </span>
+            <a href="{{ $isPatient ? route('patient.dashboard') : route('login') }}" aria-label="Medify home">
+                <x-logo />
             </a>
 
             @if ($isPatient)
