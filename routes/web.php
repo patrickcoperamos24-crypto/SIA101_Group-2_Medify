@@ -58,7 +58,7 @@ Route::middleware(['auth', 'role:doctor'])->prefix('doctor')->name('doctor.')->g
 });
 
 // Admin area
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/appointments', [Admin\AppointmentController::class, 'index'])->name('appointments.index');
@@ -67,4 +67,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('patients', Admin\PatientController::class)->only(['index', 'edit', 'update', 'destroy']);
     Route::resource('doctors', Admin\DoctorController::class)->only(['index', 'create', 'store', 'edit', 'update']);
     Route::resource('services', Admin\ServiceController::class)->except(['show']);
+
+    Route::get('/applications', [Admin\DoctorApplicationController::class, 'index'])->name('applications.index');
+    Route::get('/applications/{application}', [Admin\DoctorApplicationController::class, 'show'])->name('applications.show');
+    Route::get('/applications/{application}/license', [Admin\DoctorApplicationController::class, 'license'])->name('applications.license');
+    Route::patch('/applications/{application}/approve', [Admin\DoctorApplicationController::class, 'approve'])->name('applications.approve');
+    Route::patch('/applications/{application}/reject', [Admin\DoctorApplicationController::class, 'reject'])->name('applications.reject');
 });
