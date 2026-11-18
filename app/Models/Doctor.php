@@ -11,8 +11,7 @@ class Doctor extends Model
 {
     public const SLOT_MINUTES = 30;
 
-    protected $fillable = ['user_id', 'specialization', 'photo_path', 'is_active'];
-    protected function casts(): array
+    protected $fillable = ['user_id', 'specialization', 'phone', 'photo_path', 'bio', 'is_active'];    protected function casts(): array
     {
         return ['is_active' => 'boolean'];
     }

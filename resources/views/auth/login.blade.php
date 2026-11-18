@@ -52,4 +52,9 @@
         Don't have an account?
         <a href="{{ route('register') }}" class="font-bold text-blue-700 hover:underline">Create an account</a>
     </p>
+
+        <p class="mt-3 text-center text-sm text-slate-500">
+        Are you a doctor?
+        <a href="{{ route('doctor-application.create') }}" class="font-bold text-blue-700 hover:underline">Apply to join</a>
+    </p>
 @endsection

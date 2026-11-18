@@ -28,7 +28,12 @@
             <tr>
                 <td>{{ $a->appointment_date->format('M d, Y') }}</td>
                 <td>{{ \Carbon\Carbon::parse($a->appointment_time)->format('h:i A') }}</td>
-                <td>{{ $a->patient->user->name }}</td>
+                <td>
+                    <a href="{{ route('doctor.patients.show', $a->patient) }}" class="flex items-center gap-2 hover:no-underline">
+                        <x-patient-photo :patient="$a->patient" size="size-8" />
+                        <span class="font-semibold text-slate-900">{{ $a->patient->user->name }}</span>
+                    </a>
+                </td>
                 <td>{{ $a->service->service_name }}</td>
                 <td>{{ $a->notes }}</td>
                 <td>

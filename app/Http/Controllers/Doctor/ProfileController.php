@@ -2,52 +2,74 @@
 
 namespace App\Http\Controllers\Doctor;
 
+use App\Http\Controllers\Concerns\ChangesPassword;
+use App\Http\Controllers\Concerns\ManagesProfilePhoto;
 use App\Http\Controllers\Controller;
+use App\Models\Doctor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
+    use ChangesPassword, ManagesProfilePhoto;
+
     public function edit(): View
     {
-        $doctor = auth()->user()->doctor ?? abort(403, 'Doctor profile not found.');
+        $doctor = $this->doctor()->load('user');
 
         return view('doctor.profile', compact('doctor'));
     }
 
-    public function updatePhoto(Request $request): RedirectResponse
+    public function update(Request $request): RedirectResponse
     {
-        $doctor = auth()->user()->doctor ?? abort(403, 'Doctor profile not found.');
+        $user = $request->user();
+        $doctor = $this->doctor();
 
-        $request->validate([
-            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=200,min_height=200'],
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,30}$/'],
+            'bio' => ['nullable', 'string', 'max:500'],
         ], [
-            'photo.max' => 'The photo must be 2 MB or smaller.',
-            'photo.dimensions' => 'The photo must be at least 200 x 200 pixels.',
+            'phone.regex' => 'Enter a valid phone number (digits, spaces, + or - only).',
         ]);
 
-        $newPath = $request->file('photo')->store('doctors', 'public');
+        // Specialization is deliberately not editable here: it was verified during the application
+        DB::transaction(function () use ($user, $doctor, $data) {
+            $user->update(['name' => $data['name'], 'email' => $data['email']]);
+            $doctor->update([
+                'phone' => $data['phone'] ?? null,
+                'bio' => $data['bio'] ?? null,
+            ]);
+        });
 
-        if ($doctor->photo_path) {
-            Storage::disk('public')->delete($doctor->photo_path);
-        }
+        return back()->with('success', 'Profile updated.');
+    }
 
-        $doctor->update(['photo_path' => $newPath]);
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        return $this->changePassword($request);
+    }
+
+    public function updatePhoto(Request $request): RedirectResponse
+    {
+        $this->replacePhoto($request, $this->doctor(), 'doctors');
 
         return back()->with('success', 'Profile photo updated.');
     }
 
     public function destroyPhoto(): RedirectResponse
     {
-        $doctor = auth()->user()->doctor ?? abort(403, 'Doctor profile not found.');
-
-        if ($doctor->photo_path) {
-            Storage::disk('public')->delete($doctor->photo_path);
-            $doctor->update(['photo_path' => null]);
-        }
+        $this->removePhoto($this->doctor());
 
         return back()->with('success', 'Profile photo removed.');
+    }
+
+    private function doctor(): Doctor
+    {
+        return auth()->user()->doctor ?? abort(403, 'Doctor profile not found.');
     }
 }

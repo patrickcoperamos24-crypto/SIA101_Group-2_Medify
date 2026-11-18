@@ -5,7 +5,8 @@
         ? [
             ['Dashboard', 'doctor.dashboard', 'doctor.dashboard', 'M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25'],
             ['Appointments', 'doctor.appointments.index', 'doctor.appointments.*', 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5'],
-            ['My schedule', 'doctor.schedule.index', 'doctor.schedule.*', 'M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z'],
+            ['My schedule', 'doctor.schedule.index', 'doctor.schedule.*', 'M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z'], 
+            ['My patients', 'doctor.patients.index', 'doctor.patients.*', 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
             ['My profile', 'doctor.profile.edit', 'doctor.profile.*', 'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z'],
         ]
         : [
@@ -13,11 +14,13 @@
             ['Appointments', 'admin.appointments.index', 'admin.appointments.*', 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5'],
             ['Patients', 'admin.patients.index', 'admin.patients.*', 'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z'],
             ['Doctors', 'admin.doctors.index', 'admin.doctors.*', 'M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z'],
+            ['Applications', 'admin.applications.index', 'admin.applications.*', 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
             ['Services', 'admin.services.index', 'admin.services.*', 'M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z'],
         ];
 
     $portal = $user->role === 'doctor' ? 'Doctor portal' : 'Admin console';
     $home = $user->role === 'doctor' ? route('doctor.dashboard') : route('admin.dashboard');
+    $pendingApplications = $user->role === 'admin' ? \App\Models\DoctorApplication::pending()->count() : 0;
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -72,6 +75,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}" />
                     </svg>
                     {{ $label }}
+                    @if ($route === 'admin.applications.index' && $pendingApplications > 0)
+                        <span class="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-700">{{ $pendingApplications }}</span>
+                    @endif
                 </a>
             @endforeach
         </nav>

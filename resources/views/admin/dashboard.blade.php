@@ -12,6 +12,13 @@
         ];
     @endphp
 
+    @if ($stats['applications'] > 0)
+        <div class="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-800">
+            {{ $stats['applications'] }} doctor {{ \Illuminate\Support\Str::plural('application', $stats['applications']) }} waiting for review.
+            <a href="{{ route('admin.applications.index') }}">Review applications</a>
+        </div>
+    @endif
+
     <div class="my-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <x-stat-tile label="Appointments today" :value="$stats['today']" tone="blue" :delay="0" />
         <x-stat-tile label="Pending requests" :value="$stats['pending']" tone="amber" :delay="80" />
