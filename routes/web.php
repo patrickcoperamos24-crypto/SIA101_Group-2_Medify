@@ -64,6 +64,9 @@ use App\Http\Controllers\Auth\DoctorApplicationController;
 
     Route::put('/profile', [Doctor\ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [Doctor\ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    Route::get('/patients', [Doctor\PatientController::class, 'index'])->name('patients.index');
+    Route::get('/patients/{patient}', [Doctor\PatientController::class, 'show'])->name('patients.show');
 });
 
 // Admin area

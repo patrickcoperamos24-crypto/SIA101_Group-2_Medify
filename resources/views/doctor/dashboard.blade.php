@@ -1,12 +1,11 @@
 @extends('layouts.doctor')
 @section('title', 'Dashboard')
 @section('content')
-
     <div class="flex items-center gap-4">
         <x-doctor-photo :doctor="auth()->user()->doctor" size="size-16" />
         <div>
             <h1>Welcome, {{ auth()->user()->name }}</h1>
-            <p class="mb-0 mt-1">Here is your day at a glance. <a href="{{ route('doctor.profile.edit') }}">Change photo</a></p>
+            <p class="mb-0 mt-1">Here is your day at a glance. <a href="{{ route('doctor.profile.edit') }}">Edit profile</a></p>
         </div>
     </div>
 
@@ -30,7 +29,12 @@
         @forelse ($today as $a)
             <tr>
                 <td>{{ \Carbon\Carbon::parse($a->appointment_time)->format('h:i A') }}</td>
-                <td>{{ $a->patient->user->name }}</td>
+                <td>
+                    <a href="{{ route('doctor.patients.show', $a->patient) }}" class="flex items-center gap-2 hover:no-underline">
+                        <x-patient-photo :patient="$a->patient" size="size-8" />
+                        <span class="font-semibold text-slate-900">{{ $a->patient->user->name }}</span>
+                    </a>
+                </td>
                 <td>{{ $a->service->service_name }}</td>
                 <td><x-status-badge :status="$a->status" /></td>
             </tr>
