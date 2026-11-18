@@ -49,6 +49,9 @@ class AdminDoctorApplicationTest extends TestCase
     public function test_only_admins_can_open_applications_and_licenses(): void
     {
         $application = $this->makeApplication();
+        $patient = $this->makePatient();
+        $doctor = $this->makeDoctor();
+
         $urls = [
             route('admin.applications.index'),
             route('admin.applications.show', $application),
@@ -56,11 +59,15 @@ class AdminDoctorApplicationTest extends TestCase
         ];
 
         foreach ($urls as $url) {
-            $this->actingAs($this->makePatient()->user)->get($url)->assertForbidden();
-            $this->actingAs($this->makeDoctor()->user)->get($url)->assertForbidden();
+            $this->actingAs($patient->user)->get($url)->assertForbidden();
+            $this->actingAs($doctor->user)->get($url)->assertForbidden();
         }
+    }
 
-        auth()->logout();
+    public function test_guests_cannot_open_the_license_file(): void
+    {
+        $application = $this->makeApplication();
+
         $this->get(route('admin.applications.license', $application))->assertRedirect(route('login'));
     }
 

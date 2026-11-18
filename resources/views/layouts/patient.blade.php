@@ -6,6 +6,7 @@
         ['Doctors', 'patient.doctors.index', 'patient.doctors.*', 'M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z'],
         ['Book appointment', 'patient.appointments.create', 'patient.appointments.create', 'M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z'],
         ['My appointments', 'patient.appointments.index', 'patient.appointments.index', 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5'],
+        ['My profile', 'patient.profile.edit', 'patient.profile.*', 'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z'],
     ];
 @endphp
 <!DOCTYPE html>
@@ -14,6 +15,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Medify')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +30,6 @@
         <a href="{{ route('patient.dashboard') }}" aria-label="Medify home">
             <x-logo :size="32" text-class="text-lg" />
         </a>
-
         <button type="button" @click="open = !open" aria-label="Toggle menu"
             class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700">
             Menu
@@ -80,9 +81,9 @@
             </div>
 
             <div class="flex items-center gap-3 px-1">
-                <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
-                    {{ strtoupper(substr($user->name, 0, 1)) }}
-                </span>
+                <a href="{{ route('patient.profile.edit') }}" aria-label="My profile">
+                    <x-patient-photo :patient="$user->patient" size="size-10" />
+                </a>
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-sm font-bold text-slate-900">{{ $user->name }}</p>
                     <form method="POST" action="{{ route('logout') }}">

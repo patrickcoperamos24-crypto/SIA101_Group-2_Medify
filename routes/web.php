@@ -7,10 +7,10 @@ use App\Http\Controllers\Patient;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\DoctorApplicationController;
 
-Route::redirect('/', '/login')->name('home');
+    Route::redirect('/', '/login')->name('home');
 
 // Guests only
-Route::middleware('guest')->group(function () {
+    Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -23,12 +23,12 @@ Route::middleware('guest')->group(function () {
     Route::get('/join-as-doctor/received', [DoctorApplicationController::class, 'received'])->name('doctor-application.received');
 });
 
-Route::post('/logout', [AuthController::class, 'logout'])
+    Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
 // Patient area
-Route::middleware(['auth', 'role:patient'])->prefix('patient')->name('patient.')->group(function () {
+    Route::middleware(['auth', 'role:patient'])->prefix('patient')->name('patient.')->group(function () {
     Route::get('/dashboard', [Patient\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/doctors', [Patient\DoctorController::class, 'index'])->name('doctors.index');
 
@@ -37,10 +37,16 @@ Route::middleware(['auth', 'role:patient'])->prefix('patient')->name('patient.')
     Route::get('/appointments/slots', [Patient\AppointmentController::class, 'slots'])->name('appointments.slots');
     Route::post('/appointments', [Patient\AppointmentController::class, 'store'])->name('appointments.store');
     Route::patch('/appointments/{appointment}/cancel', [Patient\AppointmentController::class, 'cancel'])->name('appointments.cancel');
+
+    Route::get('/profile', [Patient\ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [Patient\ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [Patient\ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::post('/profile/photo', [Patient\ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
+    Route::delete('/profile/photo', [Patient\ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
 });
 
 // Doctor area
-Route::middleware(['auth', 'role:doctor'])->prefix('doctor')->name('doctor.')->group(function () {
+    Route::middleware(['auth', 'role:doctor'])->prefix('doctor')->name('doctor.')->group(function () {
     Route::get('/dashboard', [Doctor\DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/appointments', [Doctor\AppointmentController::class, 'index'])->name('appointments.index');
@@ -55,6 +61,9 @@ Route::middleware(['auth', 'role:doctor'])->prefix('doctor')->name('doctor.')->g
     Route::get('/profile', [Doctor\ProfileController::class, 'edit'])->name('profile.edit');
     Route::post('/profile/photo', [Doctor\ProfileController::class, 'updatePhoto'])->name('profile.photo.update');
     Route::delete('/profile/photo', [Doctor\ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
+
+    Route::put('/profile', [Doctor\ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [Doctor\ProfileController::class, 'updatePassword'])->name('profile.password');
 });
 
 // Admin area
