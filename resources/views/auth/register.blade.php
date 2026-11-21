@@ -2,19 +2,21 @@
 
 @section('title', 'Register | Medify')
 
+@section('card_width', 'max-w-xl')
+
 @section('content')
-    <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Create your account</h1>
-    <p class="mt-2 text-slate-500">Register as a patient to start booking appointments.</p>
+    <h1 class="page-title">Create your account</h1>
+    <p class="page-sub">Register as a patient to start booking appointments.</p>
 
     @if ($errors->any())
-        <div class="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div class="mt-6 flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">
             @foreach ($errors->all() as $error)
                 <p>{{ $error }}</p>
             @endforeach
         </div>
     @endif
 
-    <form method="POST" action="{{ route('register') }}" class="mt-8 space-y-4"
+    <form method="POST" action="{{ route('register') }}" class="mt-8 space-y-5"
         x-data="{
             show: false,
             busy: false,
@@ -29,43 +31,61 @@
         @submit="busy = true">
         @csrf
 
-        <div>
-            <label for="name" class="mb-2 block text-sm font-semibold text-slate-700">Full name</label>
-            <input id="name" type="text" name="name" value="{{ old('name') }}" placeholder="Enter your full name"
-                required autocomplete="name"
-                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20">
+        <div class="flex items-center gap-3 pt-2">
+            <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">1</span>
+            <div><p class="text-sm font-extrabold text-slate-900">Your details</p></div>
+            <span class="h-px flex-1 bg-slate-200"></span>
         </div>
 
         <div>
-            <label for="email" class="mb-2 block text-sm font-semibold text-slate-700">Email address</label>
+            <label for="name" class="field-label">Full name</label>
+            <input id="name" type="text" name="name" value="{{ old('name') }}" placeholder="Enter your full name"
+                required autocomplete="name"
+                class="field" @error('name') aria-invalid="true" @enderror>
+        </div>
+
+        <div>
+            <label for="email" class="field-label">Email address</label>
             <input id="email" type="email" name="email" value="{{ old('email') }}" placeholder="you@example.com"
                 required autocomplete="email"
-                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20">
+                class="field" @error('email') aria-invalid="true" @enderror>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+            <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">2</span>
+            <div><p class="text-sm font-extrabold text-slate-900">Contact</p><p class="text-xs text-slate-500">Optional, but helps the clinic reach you.</p></div>
+            <span class="h-px flex-1 bg-slate-200"></span>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
-                <label for="phone" class="mb-2 block text-sm font-semibold text-slate-700">Phone number</label>
+                <label for="phone" class="field-label">Phone number</label>
                 <input id="phone" type="text" name="phone" value="{{ old('phone') }}" placeholder="09XX XXX XXXX"
                     autocomplete="tel"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20">
+                    class="field" @error('phone') aria-invalid="true" @enderror>
             </div>
             <div>
-                <label for="address" class="mb-2 block text-sm font-semibold text-slate-700">Address</label>
+                <label for="address" class="field-label">Address</label>
                 <input id="address" type="text" name="address" value="{{ old('address') }}" placeholder="Town, Province"
                     autocomplete="street-address"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20">
+                    class="field" @error('address') aria-invalid="true" @enderror>
             </div>
         </div>
 
+        <div class="flex items-center gap-3 pt-2">
+            <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">3</span>
+            <div><p class="text-sm font-extrabold text-slate-900">Secure your account</p></div>
+            <span class="h-px flex-1 bg-slate-200"></span>
+        </div>
+
         <div>
-            <label for="password" class="mb-2 block text-sm font-semibold text-slate-700">Password</label>
+            <label for="password" class="field-label">Password</label>
             <div class="relative">
                 <input id="password" :type="show ? 'text' : 'password'" type="password" name="password" x-model="pw"
                     placeholder="At least 8 characters" required autocomplete="new-password"
-                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 pr-16 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20">
+                    class="field pr-16" @error('password') aria-invalid="true" @enderror>
                 <button type="button" @click="show = !show" x-text="show ? 'Hide' : 'Show'"
-                    class="absolute inset-y-0 right-4 text-xs font-bold text-slate-500 transition hover:text-blue-700">Show</button>
+                    class="absolute inset-y-0 right-4 text-xs font-bold text-slate-500 transition hover:text-brand-700">Show</button>
             </div>
             <div x-show="pw.length" x-cloak class="mt-2 flex items-center gap-3">
                 <div class="flex flex-1 gap-1">
@@ -81,14 +101,14 @@
         </div>
 
         <div>
-            <label for="password_confirmation" class="mb-2 block text-sm font-semibold text-slate-700">Confirm password</label>
+            <label for="password_confirmation" class="field-label">Confirm password</label>
             <input id="password_confirmation" :type="show ? 'text' : 'password'" type="password" name="password_confirmation"
                 placeholder="Enter your password again" required autocomplete="new-password"
-                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20">
+                class="field" @error('password_confirmation') aria-invalid="true" @enderror>
         </div>
 
         <button type="submit" :disabled="busy"
-            class="w-full rounded-xl bg-blue-700 px-4 py-3 font-bold text-white shadow-lg shadow-blue-700/25 transition hover:-translate-y-0.5 hover:bg-blue-800 disabled:cursor-wait disabled:opacity-70">
+            class="btn btn-primary btn-lg w-full">
             <span x-show="!busy">Create account</span>
             <span x-show="busy" x-cloak>Creating account...</span>
         </button>
@@ -96,6 +116,6 @@
 
     <p class="mt-8 text-center text-sm text-slate-500">
         Already have an account?
-        <a href="{{ route('login') }}" class="font-bold text-blue-700 hover:underline">Log in</a>
+        <a href="{{ route('login') }}" class="font-bold text-brand-700 hover:underline">Log in</a>
     </p>
 @endsection

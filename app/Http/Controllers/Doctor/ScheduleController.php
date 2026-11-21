@@ -16,12 +16,28 @@ class ScheduleController extends Controller
 
     public function index(): View
     {
-        $schedules = $this->doctor()->schedules()
-            ->orderByRaw("FIELD(available_day, 'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday')")
-            ->orderBy('start_time')
-            ->get();
+        $dayOrder = [
+            'Monday',
+            'Tuesday',
+            'Wednesday',
+            'Thursday',
+            'Friday',
+            'Saturday',
+            'Sunday',
+        ];
 
-        return view('doctor.schedule', ['schedules' => $schedules, 'days' => self::DAYS]);
+        $schedules = $this->doctor()->schedules()
+            ->orderBy('start_time')
+            ->get()
+            ->sortBy(function ($schedule) use ($dayOrder) {
+                return array_search($schedule->available_day, $dayOrder);
+            })
+            ->values();
+
+        return view('doctor.schedule', [
+            'schedules' => $schedules,
+            'days' => self::DAYS,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse

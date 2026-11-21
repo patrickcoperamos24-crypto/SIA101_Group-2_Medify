@@ -20,7 +20,7 @@
         </p>
         <p class="mt-3 text-sm text-slate-400">You can log in only after your application is approved.</p>
         <a href="{{ route('login') }}"
-            class="mt-8 inline-flex rounded-xl bg-blue-700 px-6 py-3 font-bold text-white transition hover:bg-blue-800">
+            class="btn btn-primary btn-lg mt-8">
             Back to login
         </a>
     </div>
