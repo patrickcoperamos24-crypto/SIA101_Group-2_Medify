@@ -4,124 +4,152 @@
 
 @section('content')
 @php
-    $input = 'w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20';
-    $label = 'mb-2 block text-sm font-semibold text-slate-700';
+    $input = 'field';
+    $label = 'field-label';
+    $startTab = $errors->password->any() ? 'security' : 'details';
 @endphp
-<div class="mx-auto max-w-5xl px-5 py-8 sm:px-8">
+<div class="mx-auto max-w-6xl px-4 py-8 sm:px-8" x-data="{ tab: '{{ $startTab }}' }">
 
-    <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">My profile</h1>
-    <p class="mt-2 text-slate-500">Keep your details up to date. Your doctor can see them when you book an appointment.</p>
+    <x-page-header eyebrow="Patient portal" title="My profile"
+        subtitle="Keep your details up to date. Your doctor can see them when you book an appointment." />
 
-    @if (session('success'))
-        <div class="mt-6 rounded-xl border border-green-200 bg-green-50 px-5 py-3 text-sm font-medium text-green-800">
-            {{ session('success') }}
+    @if ($errors->any() && ! $errors->password->any())
+        <div class="mb-6 flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-600">
+            <x-icon name="warning" class="mt-0.5 size-5" />
+            <div>
+                <p class="mb-1.5 font-bold">Please check the following:</p>
+                <ul class="list-inside list-disc space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
         </div>
     @endif
 
-    @if ($errors->any())
-        <div class="mt-6 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
-            <p class="mb-1 font-semibold">Please check the following:</p>
-            <ul class="list-inside list-disc space-y-1">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
+    <div class="grid items-start gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
+
+        {{-- ================= Identity ================= --}}
+        <aside class="space-y-6 lg:sticky lg:top-6">
+            <section class="card overflow-hidden !p-0" x-data="{ preview: null, change: false }">
+                <div class="h-24 bg-linear-to-br from-brand-600 to-brand-900"></div>
+                <div class="-mt-14 px-6 pb-6 text-center">
+                    <div class="relative mx-auto size-28">
+                        <x-patient-photo :patient="$patient" size="size-28" rounded="rounded-3xl" text="text-4xl" class="ring-4 ring-white" />
+                        <img x-cloak x-show="preview" :src="preview" alt="Preview" class="absolute inset-0 size-28 rounded-3xl object-cover ring-4 ring-white">
+                    </div>
+                    <h2 class="!mb-0 !mt-4 text-xl font-extrabold text-slate-900">{{ $patient->user->name }}</h2>
+                    <p class="text-sm text-slate-500">
+                        {{ $patient->birth_date ? $patient->birth_date->age.' years old' : 'Age not provided' }}
+                        @if ($patient->sex) &middot; {{ ucfirst($patient->sex) }} @endif
+                    </p>
+
+                    <ul class="mt-5 space-y-3 text-left text-sm">
+                        <li class="flex items-center gap-3"><span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><x-icon name="envelope" class="size-4" /></span><span class="min-w-0 truncate text-slate-700">{{ $patient->user->email }}</span></li>
+                        <li class="flex items-center gap-3"><span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><x-icon name="user" class="size-4" /></span><span class="text-slate-700">{{ $patient->phone ?: 'No phone added' }}</span></li>
+                        <li class="flex items-center gap-3"><span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700"><x-icon name="home" class="size-4" /></span><span class="text-slate-700">{{ $patient->address ?: 'No address added' }}</span></li>
+                    </ul>
+
+                    <button type="button" @click="change = !change" class="btn btn-outline mt-5 w-full" x-text="change ? 'Close photo options' : 'Change photo'">Change photo</button>
+
+                    <div x-show="change" x-cloak x-transition class="text-left">
+                        <form method="POST" action="{{ route('patient.profile.photo.update') }}" enctype="multipart/form-data" class="mt-4">
+                            @csrf
+                            <input type="file" name="photo" required accept="image/png,image/jpeg,image/webp"
+                                @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
+                                class="field">
+                            <p class="mt-2 text-xs text-slate-500">JPG, PNG or WebP, up to 2 MB, at least 200 x 200 pixels.</p>
+                            <button type="submit" class="btn btn-primary mt-3 w-full">Save photo</button>
+                        </form>
+
+                        @if ($patient->photo_path)
+                            <form method="POST" action="{{ route('patient.profile.photo.destroy') }}" class="mt-2"
+                                onsubmit="return confirm('Remove your photo?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger w-full">Remove photo</button>
+                            </form>
+                        @endif
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        {{-- ================= Editing ================= --}}
+        <div class="min-w-0">
+            <div class="mb-5 inline-flex rounded-2xl bg-white p-1.5 shadow-card ring-1 ring-brand-100/70" role="tablist">
+                @foreach ([['details', 'Personal details', 'user'], ['security', 'Password & security', 'shield']] as [$key, $text, $icon])
+                    <button type="button" role="tab" @click="tab = '{{ $key }}'" :aria-selected="tab === '{{ $key }}'"
+                        class="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition duration-200"
+                        :class="tab === '{{ $key }}' ? 'bg-brand-700 text-white shadow-md shadow-brand-700/25' : 'text-slate-600 hover:bg-brand-50'">
+                        <x-icon name="{{ $icon }}" class="size-4" /> {{ $text }}
+                    </button>
                 @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <div class="mt-8 grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-
-        {{-- Photo --}}
-        <section class="h-fit rounded-3xl bg-white p-6 shadow-sm" x-data="{ preview: null }">
-            <h2 class="mb-4 text-center font-extrabold text-slate-900">Profile photo</h2>
-            <div class="relative mx-auto size-40">
-                <x-patient-photo :patient="$patient" size="size-40" rounded="rounded-3xl" text="text-5xl" />
-                <img x-cloak x-show="preview" :src="preview" alt="Preview" class="absolute inset-0 size-40 rounded-3xl object-cover">
             </div>
 
-            <form method="POST" action="{{ route('patient.profile.photo.update') }}" enctype="multipart/form-data" class="mt-5">
-                @csrf
-                <input type="file" name="photo" required accept="image/png,image/jpeg,image/webp"
-                    @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
-                    class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100">
-                <p class="mt-2 text-xs text-slate-500">JPG, PNG or WebP, up to 2 MB, at least 200 x 200 pixels.</p>
-                <button type="submit" class="mt-3 w-full rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-800">
-                    Save photo
-                </button>
-            </form>
-
-            @if ($patient->photo_path)
-                <form method="POST" action="{{ route('patient.profile.photo.destroy') }}" class="mt-2"
-                    onsubmit="return confirm('Remove your photo?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="w-full rounded-xl border border-red-200 px-4 py-2.5 text-sm font-bold text-red-600 transition hover:bg-red-50">
-                        Remove photo
-                    </button>
-                </form>
-            @endif
-        </section>
-
-        <div class="space-y-6">
-
             {{-- Personal information --}}
-            <section class="rounded-3xl bg-white p-6 shadow-sm">
-                <h2 class="mb-4 text-lg font-extrabold text-slate-900">Personal information</h2>
-                <form method="POST" action="{{ route('patient.profile.update') }}" class="space-y-4">
+            <section class="card" x-show="tab === 'details'" x-transition.opacity>
+                <form method="POST" action="{{ route('patient.profile.update') }}" class="space-y-8">
                     @csrf
                     @method('PUT')
 
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <label for="name" class="{{ $label }}">Full name</label>
-                            <input id="name" type="text" name="name" value="{{ old('name', $patient->user->name) }}" required class="{{ $input }}">
-                        </div>
-                        <div>
-                            <label for="email" class="{{ $label }}">Email address</label>
-                            <input id="email" type="email" name="email" value="{{ old('email', $patient->user->email) }}" required class="{{ $input }}">
-                        </div>
-                    </div>
-
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <label for="phone" class="{{ $label }}">Phone number</label>
-                            <input id="phone" type="text" name="phone" value="{{ old('phone', $patient->phone) }}" placeholder="09XX XXX XXXX" class="{{ $input }}">
-                        </div>
-                        <div>
-                            <label for="address" class="{{ $label }}">Address</label>
-                            <input id="address" type="text" name="address" value="{{ old('address', $patient->address) }}" placeholder="Town, Province" class="{{ $input }}">
-                        </div>
-                    </div>
-
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <label for="birth_date" class="{{ $label }}">Date of birth</label>
-                            <input id="birth_date" type="date" name="birth_date"
-                                value="{{ old('birth_date', $patient->birth_date?->format('Y-m-d')) }}" max="{{ now()->format('Y-m-d') }}" class="{{ $input }}">
-                        </div>
-                        <div>
-                            <label for="sex" class="{{ $label }}">Sex</label>
-                            <select id="sex" name="sex" class="{{ $input }}">
-                                <option value="">Prefer not to say</option>
-                                @foreach (['male' => 'Male', 'female' => 'Female', 'other' => 'Other'] as $value => $text)
-                                    <option value="{{ $value }}" @selected(old('sex', $patient->sex) === $value)>{{ $text }}</option>
-                                @endforeach
-                            </select>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Account</h2>
+                        <p class="mb-4 text-sm text-slate-500">How you appear to the clinic and how we reach you.</p>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="name" class="{{ $label }}">Full name</label>
+                                <input id="name" type="text" name="name" value="{{ old('name', $patient->user->name) }}" required class="{{ $input }}" @error('name') aria-invalid="true" @enderror>
+                            </div>
+                            <div>
+                                <label for="email" class="{{ $label }}">Email address</label>
+                                <input id="email" type="email" name="email" value="{{ old('email', $patient->user->email) }}" required class="{{ $input }}" @error('email') aria-invalid="true" @enderror>
+                            </div>
+                            <div>
+                                <label for="phone" class="{{ $label }}">Phone number</label>
+                                <input id="phone" type="text" name="phone" value="{{ old('phone', $patient->phone) }}" placeholder="09XX XXX XXXX" class="{{ $input }}" @error('phone') aria-invalid="true" @enderror>
+                            </div>
+                            <div>
+                                <label for="address" class="{{ $label }}">Address</label>
+                                <input id="address" type="text" name="address" value="{{ old('address', $patient->address) }}" placeholder="Town, Province" class="{{ $input }}" @error('address') aria-invalid="true" @enderror>
+                            </div>
                         </div>
                     </div>
 
-                    <button type="submit" class="rounded-xl bg-blue-700 px-6 py-3 font-bold text-white shadow-lg shadow-blue-700/25 transition hover:bg-blue-800">
-                        Save changes
-                    </button>
+                    <div class="border-t border-slate-100 pt-8">
+                        <h2 class="text-lg font-extrabold text-slate-900">Personal information</h2>
+                        <p class="mb-4 text-sm text-slate-500">Helps your doctor prepare for your visit.</p>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="birth_date" class="{{ $label }}">Date of birth</label>
+                                <input id="birth_date" type="date" name="birth_date"
+                                    value="{{ old('birth_date', $patient->birth_date?->format('Y-m-d')) }}" max="{{ now()->format('Y-m-d') }}" class="{{ $input }}" @error('birth_date') aria-invalid="true" @enderror>
+                            </div>
+                            <div>
+                                <label for="sex" class="{{ $label }}">Sex</label>
+                                <select id="sex" name="sex" class="{{ $input }}">
+                                    <option value="">Prefer not to say</option>
+                                    @foreach (['male' => 'Male', 'female' => 'Female', 'other' => 'Other'] as $value => $text)
+                                        <option value="{{ $value }}" @selected(old('sex', $patient->sex) === $value)>{{ $text }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end border-t border-slate-100 pt-6">
+                        <button type="submit" class="btn btn-primary btn-lg">Save changes</button>
+                    </div>
                 </form>
             </section>
 
             {{-- Password --}}
-            <section class="rounded-3xl bg-white p-6 shadow-sm">
-                <h2 class="mb-4 text-lg font-extrabold text-slate-900">Change password</h2>
+            <section class="card" x-show="tab === 'security'" x-cloak x-transition.opacity>
+                <h2 class="text-lg font-extrabold text-slate-900">Change password</h2>
+                <p class="mb-5 text-sm text-slate-500">Use at least 8 characters. You will stay signed in on this device.</p>
 
                 @if ($errors->password->any())
-                    <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div class="mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600">
                         @foreach ($errors->password->all() as $error)
                             <p>{{ $error }}</p>
                         @endforeach
@@ -147,9 +175,9 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="rounded-xl border border-slate-300 px-6 py-3 font-bold text-slate-700 transition hover:bg-slate-100">
-                        Update password
-                    </button>
+                    <div class="flex justify-end border-t border-slate-100 pt-6">
+                        <button type="submit" class="btn btn-primary btn-lg">Update password</button>
+                    </div>
                 </form>
             </section>
         </div>

@@ -1,88 +1,109 @@
-
 @extends('layouts.patient')
 
 @section('title', 'Our Doctors | Medify')
 
 @section('content')
-<div class="mx-auto max-w-7xl px-6 py-10">
+@php
+    $weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    $todayName = now()->format('l');
+    $specialties = $doctors->pluck('specialization')->filter()->unique()->values();
+@endphp
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-8" x-data="{ q: '', spec: '', shown: {{ $doctors->count() }} }">
 
-    <div class="mb-10">
-        <a href="{{ route('patient.dashboard') }}"
-            class="text-sm font-semibold text-blue-700 hover:text-blue-900">
-            &larr; Back to Dashboard
-        </a>
-
-        <div class="mt-6 max-w-2xl">
-            <p class="text-sm font-semibold uppercase tracking-wider text-blue-700">Meet Our Medical Team</p>
-            <h1 class="mt-2 text-3xl font-bold text-slate-900">Find Your Doctor</h1>
-            <p class="mt-3 leading-relaxed text-slate-500">
-                Meet our healthcare professionals and find the right doctor for your needs.
-                Choose a doctor to view their schedule and book an appointment.
-            </p>
-        </div>
-    </div>
+    <x-page-header eyebrow="Meet our medical team" title="Find your doctor"
+        subtitle="Browse our healthcare professionals, check when they are available, and book a visit."
+        :back="route('patient.dashboard')" back-label="Back to Dashboard" />
 
     @if ($doctors->count())
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {{-- Search + specialty filter (client-side, over the doctors listed below) --}}
+        <div class="card mb-6 flex flex-col gap-4 !p-4 sm:!p-5">
+            <div class="relative">
+                <x-icon name="search" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
+                <input type="search" x-model="q" placeholder="Search by doctor name or specialty" aria-label="Search doctors" class="field !pl-12">
+            </div>
+            @if ($specialties->count() > 1)
+                <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by specialty">
+                    <button type="button" @click="spec = ''" class="tab-pill" :class="spec === '' ? 'tab-pill-on' : 'tab-pill-off'">All specialties</button>
+                    @foreach ($specialties as $sp)
+                        <button type="button" @click="spec = spec === @js($sp) ? '' : @js($sp)" class="tab-pill"
+                            :class="spec === @js($sp) ? 'tab-pill-on' : 'tab-pill-off'">{{ $sp }}</button>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
+        <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             @foreach ($doctors as $doctor)
-                <div class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg">
+                @php
+                    $byDay = $doctor->schedules->groupBy('available_day');
+                    $availableToday = $byDay->has($todayName);
+                    $haystack = strtolower($doctor->user->name.' '.$doctor->specialization);
+                @endphp
+                <article x-data="{ name: @js($haystack), sp: @js($doctor->specialization) }"
+                    x-show="(spec === '' || spec === sp) && (q.trim() === '' || name.includes(q.trim().toLowerCase()))"
+                    x-transition.opacity
+                    class="group flex flex-col overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-brand-100/70 transition duration-300 hover:-translate-y-1 hover:shadow-lift">
 
-                    <div class="h-2 bg-blue-700"></div>
-
-                    <div class="p-6">
-                        <div class="flex items-center gap-4">
-                            <x-doctor-photo :doctor="$doctor" size="size-14" rounded="rounded-2xl" />
-
-                            <div class="min-w-0">
-                                <h2 class="truncate text-lg font-bold text-slate-900">
-                                    {{ $doctor->user->name }}
-                                </h2>
-                                <p class="mt-1 text-sm font-medium text-blue-700">
-                                    {{ $doctor->specialization }}
+                    {{-- Profile --}}
+                    <div class="flex items-center gap-4 bg-linear-to-br from-brand-50 to-amber-50/60 p-5">
+                        <x-doctor-photo :doctor="$doctor" size="size-20" rounded="rounded-3xl" bg="bg-white" />
+                        <div class="min-w-0 flex-1">
+                            <h2 class="truncate text-lg font-extrabold text-slate-900">{{ $doctor->user->name }}</h2>
+                            <p class="mt-0.5 text-sm font-semibold text-brand-700">{{ $doctor->specialization }}</p>
+                            @if ($availableToday)
+                                <p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700 ring-1 ring-inset ring-green-200">
+                                    <span class="relative flex size-1.5"><span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex size-1.5 rounded-full bg-emerald-500"></span></span>
+                                    Available today
                                 </p>
-                            </div>
-                        </div>
-
-                        <div class="mt-6 border-t border-slate-100 pt-5">
-                            <div class="flex items-center justify-between">
-                                <h3 class="text-sm font-bold text-slate-800">Weekly Schedule</h3>
-                                <span class="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">
-                                    Available
-                                </span>
-                            </div>
-
-                            @if ($doctor->schedules->count())
-                                <ul class="mt-4 space-y-3">
-                                    @foreach ($doctor->schedules as $s)
-                                        <li class="flex items-center justify-between gap-3 text-sm">
-                                            <span class="font-medium text-slate-700">{{ $s->available_day }}</span>
-                                            <span class="text-right text-slate-500">
-                                                {{ substr($s->start_time, 0, 5) }}
-                                                – {{ substr($s->end_time, 0, 5) }}
-                                            </span>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            @else
-                                <p class="mt-4 text-sm text-slate-500">No schedule available.</p>
+                            @elseif ($doctor->schedules->isNotEmpty())
+                                <p class="mt-2 inline-flex rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-500 ring-1 ring-inset ring-slate-200">Not in today</p>
                             @endif
                         </div>
+                    </div>
 
-                        <a href="{{ route('patient.appointments.create', ['doctor_id' => $doctor->id]) }}"
-                            class="mt-6 flex w-full items-center justify-center rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-800">
-                            Book an Appointment &rarr;
+                    {{-- Weekly availability --}}
+                    <div class="flex-1 p-5">
+                        <h3 class="!m-0 text-xs font-bold uppercase tracking-wider text-slate-400">Weekly availability</h3>
+
+                        @if ($doctor->schedules->count())
+                            <div class="mt-3 grid grid-cols-7 gap-1.5 text-center">
+                                @foreach ($weekDays as $wd)
+                                    <span @class([
+                                        'rounded-lg py-1.5 text-[11px] font-bold',
+                                        'bg-brand-700 text-white' => $byDay->has($wd),
+                                        'bg-slate-100 text-slate-400' => ! $byDay->has($wd),
+                                    ]) title="{{ $wd }}">{{ substr($wd, 0, 1) }}</span>
+                                @endforeach
+                            </div>
+                            <ul class="mt-4 space-y-2">
+                                @foreach ($weekDays as $wd)
+                                    @if ($byDay->has($wd))
+                                        <li class="flex items-center justify-between gap-3 text-sm">
+                                            <span class="font-semibold text-slate-700">{{ $wd }}</span>
+                                            <span class="text-right text-slate-500">
+                                                {{ $byDay[$wd]->map(fn ($s) => substr($s->start_time, 0, 5).' – '.substr($s->end_time, 0, 5))->implode(', ') }}
+                                            </span>
+                                        </li>
+                                    @endif
+                                @endforeach
+                            </ul>
+                        @else
+                            <p class="mt-3 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">No schedule available yet.</p>
+                        @endif
+                    </div>
+
+                    <div class="p-5 pt-0">
+                        <a href="{{ route('patient.appointments.create', ['doctor_id' => $doctor->id]) }}" class="btn btn-primary w-full !py-3">
+                            Book an appointment <x-icon name="arrow-right" class="size-4" />
                         </a>
                     </div>
-                </div>
+                </article>
             @endforeach
         </div>
-    @else
-        <div class="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center">
-            <h2 class="text-lg font-bold text-slate-900">No doctors available</h2>
-            <p class="mt-2 text-sm text-slate-500">Please check back later for available doctors.</p>
-        </div>
-    @endif
 
+        <p class="mt-6 text-center text-xs text-slate-400">{{ $doctors->count() }} {{ \Illuminate\Support\Str::plural('doctor', $doctors->count()) }} on our team</p>
+    @else
+        <div class="card"><x-empty-state icon="heart" title="No doctors available" text="Please check back later for available doctors." /></div>
+    @endif
 </div>
 @endsection
-

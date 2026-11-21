@@ -9,8 +9,8 @@
     ];
 
     $linkClass = fn ($active) => $active
-        ? 'bg-blue-50 text-blue-700'
-        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+        ? 'bg-brand-50 text-brand-700'
+        : 'text-slate-600 hover:bg-brand-50 hover:text-brand-800';
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -25,9 +25,9 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+<body class="min-h-screen bg-cream font-sans text-slate-800 antialiased">
 
-    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white">
+    <header class="sticky top-0 z-30 border-b border-brand-100 bg-white/90 backdrop-blur">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3">
             <a href="{{ $isPatient ? route('patient.dashboard') : route('login') }}" aria-label="Medify home">
                 <x-logo />
@@ -60,7 +60,7 @@
                         Log in
                     </a>
                     <a href="{{ route('register') }}"
-                        class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
+                        class="rounded-lg btn btn-primary">
                         Create account
                     </a>
                 </div>
@@ -87,5 +87,7 @@
         &copy; {{ date('Y') }} Medify. All rights reserved.
     </footer>
 
+    <x-toasts />
+    <x-confirm-modal />
 </body>
 </html>

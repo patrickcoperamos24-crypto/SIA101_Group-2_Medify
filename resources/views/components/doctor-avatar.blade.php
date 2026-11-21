@@ -11,7 +11,7 @@
 <svg {{ $attributes }} viewBox="0 0 120 120" fill="none" role="img" aria-label="Doctor illustration">
     {{-- white coat --}}
     <path d="M18 120c0-27 19-38 42-38s42 11 42 38z" fill="#fff" stroke="#e2e8f0" stroke-width="2" />
-    <path d="M50 83l10 17 10-17" stroke="#4350cc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M50 83l10 17 10-17" stroke="#5f36b5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
     {{-- stethoscope --}}
     <path d="M42 90c-2 14 8 20 18 20" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" />
     <circle cx="60" cy="110" r="3.5" fill="#64748b" />
