@@ -1,4 +1,4 @@
-@props(['size' => 40, 'text' => true, 'textClass' => 'text-2xl'])
+@props(['size' => 40, 'text' => true, 'textClass' => 'text-2xl', 'light' => false])
 
 <span {{ $attributes->class('inline-flex items-center gap-2.5') }}>
     <svg width="{{ $size }}" height="{{ $size }}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -7,6 +7,6 @@
         <circle cx="37" cy="11" r="3" fill="#fff" fill-opacity=".85" />
     </svg>
     @if ($text)
-        <span class="{{ $textClass }} font-extrabold tracking-tight text-slate-900">Medify<span class="text-blue-700">.</span></span>
+        <span class="{{ $textClass }} font-extrabold tracking-tight {{ $light ? 'text-white' : 'text-slate-900' }}">Medify<span class="{{ $light ? 'text-orange-400' : 'text-blue-700' }}">.</span></span>
     @endif
 </span>
