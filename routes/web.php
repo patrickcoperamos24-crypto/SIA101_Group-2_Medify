@@ -6,8 +6,9 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Patient;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\DoctorApplicationController;
+use App\Http\Controllers\HomeController;
 
-    Route::redirect('/', '/login')->name('home');
+    Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Guests only
     Route::middleware('guest')->group(function () {
