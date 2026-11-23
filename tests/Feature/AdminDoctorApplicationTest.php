@@ -183,6 +183,6 @@ class AdminDoctorApplicationTest extends TestCase
         $this->actingAs($this->makeAdmin())
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertDontSee('waiting for review');
+            ->assertSee('No applications are waiting for review');
     }
 }
