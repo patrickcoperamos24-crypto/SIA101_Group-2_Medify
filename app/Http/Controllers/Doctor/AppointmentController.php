@@ -33,13 +33,16 @@ class AppointmentController extends Controller
     {
         $this->authorizeOwn($appointment);
 
-        if ($appointment->status !== 'pending') {
+        // Atomic: the row only changes if it is STILL pending at write time
+        $updated = Appointment::whereKey($appointment->id)
+            ->where('status', 'pending')
+            ->update(['status' => 'approved']);
+
+        if ($updated === 0) {
             return back()->withErrors(['appointment' => 'Only pending requests can be approved.']);
         }
 
-        $appointment->update(['status' => 'approved']);
-
-        app(AppointmentNotifier::class)->approved($appointment);
+        app(AppointmentNotifier::class)->approved($appointment->refresh());
 
         return back()->with('success', 'Appointment approved.');
     }
@@ -50,17 +53,19 @@ class AppointmentController extends Controller
 
         $data = $request->validate(['reason' => ['required', 'string', 'max:255']]);
 
-        if ($appointment->status !== 'pending') {
+        $updated = Appointment::whereKey($appointment->id)
+            ->where('status', 'pending')
+            ->update([
+                'status' => 'rejected',
+                'reason' => $data['reason'],
+                'slot_lock' => null,   // frees the slot for other patients
+            ]);
+
+        if ($updated === 0) {
             return back()->withErrors(['appointment' => 'Only pending requests can be rejected.']);
         }
 
-        $appointment->update([
-            'status' => 'rejected',
-            'reason' => $data['reason'],
-            'slot_lock' => null,   // frees the slot for other patients
-        ]);
-
-        app(AppointmentNotifier::class)->rejected($appointment);
+        app(AppointmentNotifier::class)->rejected($appointment->refresh());
 
         return back()->with('success', 'Appointment rejected.');
     }
@@ -69,11 +74,13 @@ class AppointmentController extends Controller
     {
         $this->authorizeOwn($appointment);
 
-        if ($appointment->status !== 'approved') {
+        $updated = Appointment::whereKey($appointment->id)
+            ->where('status', 'approved')
+            ->update(['status' => 'completed', 'slot_lock' => null]);
+
+        if ($updated === 0) {
             return back()->withErrors(['appointment' => 'Only approved appointments can be completed.']);
         }
-
-        $appointment->update(['status' => 'completed', 'slot_lock' => null]);
 
         return back()->with('success', 'Appointment marked as completed.');
     }

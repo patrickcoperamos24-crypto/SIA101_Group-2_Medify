@@ -116,23 +116,25 @@ class AppointmentController extends Controller
     {
         abort_unless($appointment->patient_id === $this->patient()->id, 403);
 
-        $request->validate(['reason' => ['nullable', 'string', 'max:255']]);
+        $data = $request->validate(['reason' => ['nullable', 'string', 'max:255']]);
 
-        if (! in_array($appointment->status, ['pending', 'approved'], true)) {
+        // Atomic: only flips the row if it is STILL pending/approved at write time
+        $updated = Appointment::whereKey($appointment->id)
+            ->whereIn('status', ['pending', 'approved'])
+            ->update([
+                'status' => 'cancelled',
+                'reason' => $data['reason'] ?? null,
+                'slot_lock' => null,   // frees the slot for other patients
+            ]);
+
+        if ($updated === 0) {
             return back()->withErrors(['appointment' => 'This appointment can no longer be cancelled.']);
         }
 
-        $appointment->update([
-            'status' => 'cancelled',
-            'reason' => $request->input('reason'),
-            'slot_lock' => null,   // frees the slot for other patients
-        ]);
-
-        app(AppointmentNotifier::class)->cancelled($appointment, 'patient');
+        app(AppointmentNotifier::class)->cancelled($appointment->refresh(), 'patient');
 
         return back()->with('success', 'Appointment cancelled.');
     }
-
     private function patient(): Patient
     {
         return auth()->user()->patient ?? abort(403, 'Patient profile not found.');
