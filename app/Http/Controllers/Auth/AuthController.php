@@ -72,9 +72,19 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
 
+        // Checked only AFTER the password is correct, so the message cannot be used to probe which emails exist
+        $user = Auth::user();
+        if ($user->role === 'doctor' && ! $user->doctor?->is_active) {
+            Auth::logout();
+
+            return back()
+                ->withErrors(['email' => 'This doctor account is deactivated. Please contact the clinic administrator.'])
+                ->onlyInput('email');
+        }
+
         $request->session()->regenerate();
 
-        return $this->redirectByRole(Auth::user());
+        return $this->redirectByRole($user);
     }
 
     public function logout(Request $request): RedirectResponse
