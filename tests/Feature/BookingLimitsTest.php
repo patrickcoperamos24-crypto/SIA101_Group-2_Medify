@@ -37,8 +37,11 @@ class BookingLimitsTest extends TestCase
         $service = $this->makeService();
 
         foreach ([5, 6, 7] as $days) {
+            $date = now()->addDays($days)->toDateString();
+
             $this->makeAppointment($patient, $doctor, $service, 'pending', '09:00', [
-                'appointment_date' => now()->addDays($days)->toDateString(),
+                'appointment_date' => $date,
+                'slot_lock' => $doctor->id.'-'.$date.'-09:00',
             ]);
         }
 
@@ -58,6 +61,7 @@ class BookingLimitsTest extends TestCase
 
         $this->makeAppointment($patient, $doctorA, $service, 'pending', '10:00', [
             'appointment_date' => $date,
+            'slot_lock' => $doctorA->id.'-'.$date.'-10:00',
         ]);
 
         $this->book($patient, $doctorB, $service, $date, '10:00')
