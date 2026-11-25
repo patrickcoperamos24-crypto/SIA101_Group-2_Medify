@@ -17,6 +17,10 @@ use Illuminate\View\View;
 
 class AppointmentController extends Controller
 {
+
+    private const MAX_ACTIVE_BOOKINGS = 3;
+    private const BOOKING_HORIZON_DAYS = 60;
+
     public function index(): View
     {
         $appointments = $this->patient()->appointments()
@@ -68,18 +72,48 @@ class AppointmentController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $horizon = now()->addDays(self::BOOKING_HORIZON_DAYS)->toDateString();
+
         $data = $request->validate([
             'doctor_id' => ['required', 'exists:doctors,id'],
             'service_id' => ['required', 'exists:services,id'],
-            'appointment_date' => ['required', 'date', 'after_or_equal:today'],
+            'appointment_date' => ['required', 'date', 'after_or_equal:today', "before_or_equal:{$horizon}"],
             'appointment_time' => ['required', 'date_format:H:i'],
             'notes' => ['nullable', 'string', 'max:500'],
+        ], [
+            'appointment_date.before_or_equal' => 'Appointments can only be booked up to 60 days ahead.',
         ]);
 
         $doctor = Doctor::where('is_active', true)->findOrFail($data['doctor_id']);
         Service::where('is_active', true)->findOrFail($data['service_id']);
 
         $date = Carbon::parse($data['appointment_date'])->toDateString();
+        $patient = $this->patient();
+
+        // Limit 1: a patient cannot hold more than MAX_ACTIVE_BOOKINGS open appointments
+        $active = $patient->appointments()
+            ->whereIn('status', ['pending', 'approved'])
+            ->whereDate('appointment_date', '>=', now()->toDateString())
+            ->count();
+
+        if ($active >= self::MAX_ACTIVE_BOOKINGS) {
+            return back()->withInput()->withErrors([
+                'appointment_time' => 'You already have 3 active appointments. Cancel one or wait until it is completed before booking another.',
+            ]);
+        }
+
+        // Limit 2: a patient cannot be in two places at the same date and time
+        $clash = $patient->appointments()
+            ->whereIn('status', ['pending', 'approved'])
+            ->whereDate('appointment_date', $date)
+            ->where('appointment_time', $data['appointment_time'])
+            ->exists();
+
+        if ($clash) {
+            return back()->withInput()->withErrors([
+                'appointment_time' => 'You already have an appointment at that date and time.',
+            ]);
+        }
 
         // The chosen time must be one of the doctor's free slots
         if (! in_array($data['appointment_time'], $doctor->availableSlots($date), true)) {
@@ -90,7 +124,7 @@ class AppointmentController extends Controller
 
         try {
             $appointment = Appointment::create([
-                'patient_id' => $this->patient()->id,
+                'patient_id' => $patient->id,
                 'doctor_id' => $doctor->id,
                 'service_id' => $data['service_id'],
                 'appointment_date' => $date,
@@ -111,7 +145,7 @@ class AppointmentController extends Controller
         return redirect()->route('patient.appointments.index')
             ->with('success', 'Appointment requested. Please wait for the doctor to approve it.');
     }
-
+    
     public function cancel(Request $request, Appointment $appointment): RedirectResponse
     {
         abort_unless($appointment->patient_id === $this->patient()->id, 403);
