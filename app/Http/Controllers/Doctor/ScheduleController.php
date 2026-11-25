@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Carbon\Carbon;
 
 class ScheduleController extends Controller
 {
@@ -70,6 +71,25 @@ class ScheduleController extends Controller
     public function destroy(Schedule $schedule): RedirectResponse
     {
         abort_unless($schedule->doctor_id === $this->doctor()->id, 403);
+
+        // Blocked while a future pending/approved appointment falls inside this schedule
+        $hasBookings = $this->doctor()->appointments()
+            ->whereIn('status', ['pending', 'approved'])
+            ->whereDate('appointment_date', '>=', now()->toDateString())
+            ->get(['appointment_date', 'appointment_time'])
+            ->contains(function ($appointment) use ($schedule) {
+                $time = substr($appointment->appointment_time, 0, 5);
+
+                return Carbon::parse($appointment->appointment_date)->format('l') === $schedule->available_day
+                    && $time >= substr($schedule->start_time, 0, 5)
+                    && $time < substr($schedule->end_time, 0, 5);
+            });
+
+        if ($hasBookings) {
+            return back()->withErrors([
+                'schedule' => 'This schedule still has pending or approved appointments. They must be completed or cancelled first.',
+            ]);
+        }
 
         $schedule->delete();
 

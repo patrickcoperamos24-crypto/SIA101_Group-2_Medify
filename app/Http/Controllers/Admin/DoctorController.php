@@ -68,6 +68,20 @@ class DoctorController extends Controller
             'password' => ['nullable', 'string', 'min:8'],
         ]);
 
+                // Deactivating is blocked while the doctor still has open future appointments
+        if ($doctor->is_active && ! $request->boolean('is_active')) {
+            $open = $doctor->appointments()
+                ->whereIn('status', ['pending', 'approved'])
+                ->whereDate('appointment_date', '>=', now()->toDateString())
+                ->count();
+
+            if ($open > 0) {
+                return back()->withInput()->withErrors([
+                    'is_active' => "This doctor still has {$open} pending or approved appointment(s). Cancel or complete them before deactivating.",
+                ]);
+            }
+        }
+
         $user = $doctor->user;
         $user->name = $data['name'];
         $user->email = $data['email'];
