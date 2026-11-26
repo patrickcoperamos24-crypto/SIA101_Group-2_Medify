@@ -1,0 +1,467 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source "../**/*.blade.php";
+@source "../**/*.js";
+@source "../**/*.vue";
+
+/* Dark mode is opt-in (.dark) so framework views never flip to a dark palette on their own */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Medify design tokens
+ * --------------------
+ * Brand purple is the single accent. The legacy `blue-*` scale is aliased to it,
+ * so any class still written as `bg-blue-700` renders in Medify purple.
+ * Warm cream surfaces, peach / coral secondaries and mint success colours
+ * come from re-tuning the amber, rose and emerald/green scales.
+ */
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Brand purple */
+    --color-brand-50: #f6f2ff;
+    --color-brand-100: #ece5ff;
+    --color-brand-200: #dccffd;
+    --color-brand-300: #c3adf8;
+    --color-brand-400: #a587ee;
+    --color-brand-500: #8a63e2;
+    --color-brand-600: #7347d1;
+    --color-brand-700: #5f36b5;
+    --color-brand-800: #4c2b92;
+    --color-brand-900: #3a2475;
+    --color-brand-950: #25164f;
+
+    /* Legacy alias: blue -> brand */
+    --color-blue-50: var(--color-brand-50);
+    --color-blue-100: var(--color-brand-100);
+    --color-blue-200: var(--color-brand-200);
+    --color-blue-300: var(--color-brand-300);
+    --color-blue-400: var(--color-brand-400);
+    --color-blue-500: var(--color-brand-500);
+    --color-blue-600: var(--color-brand-600);
+    --color-blue-700: var(--color-brand-700);
+    --color-blue-800: var(--color-brand-800);
+    --color-blue-900: var(--color-brand-900);
+
+    /* Warm cream surfaces and purple-tinted ink */
+    --color-cream: #faf6ef;
+    --color-slate-50: #faf7f2;
+    --color-slate-100: #f4efe8;
+    --color-slate-200: #eae3db;
+    --color-slate-300: #d9d1dd;
+    --color-slate-400: #a79eb8;
+    --color-slate-500: #7b7191;
+    --color-slate-600: #5e5478;
+    --color-slate-700: #453b5e;
+    --color-slate-800: #2e2546;
+    --color-slate-900: #1d1433;
+    --color-slate-950: #120b22;
+
+    /* Peach (pending / warm secondary) */
+    --color-amber-50: #fff4ea;
+    --color-amber-100: #ffe6d1;
+    --color-amber-200: #ffd0a8;
+    --color-amber-400: #f5a15d;
+    --color-amber-500: #ea8a3b;
+    --color-amber-700: #b55a17;
+    --color-amber-800: #924610;
+
+    /* Soft coral */
+    --color-rose-50: #fff0ec;
+    --color-rose-100: #ffe1d9;
+    --color-rose-200: #ffc5b8;
+    --color-rose-500: #ef6a55;
+    --color-rose-600: #d9523d;
+
+    /* Mint (success) */
+    --color-green-50: #e9f8f0;
+    --color-green-100: #d3f1e3;
+    --color-green-200: #a9e3c9;
+    --color-green-700: #1f7a55;
+    --color-green-800: #185f43;
+    --color-emerald-50: #e9f8f0;
+    --color-emerald-100: #d3f1e3;
+    --color-emerald-400: #4fcf9c;
+    --color-emerald-500: #2fb683;
+    --color-emerald-600: #1f9a6c;
+    --color-emerald-700: #1f7a55;
+    --color-emerald-800: #185f43;
+
+    --shadow-card: 0 1px 2px rgb(45 27 78 / 0.04), 0 10px 28px -14px rgb(45 27 78 / 0.16);
+    --shadow-lift: 0 2px 4px rgb(45 27 78 / 0.05), 0 22px 40px -18px rgb(75 43 146 / 0.32);
+
+    --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-marquee: marquee 40s linear infinite;
+    --animate-pop-in: pop-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+
+    @keyframes fade-up {
+        from {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    @keyframes float {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-8px);
+        }
+    }
+    @keyframes marquee {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-50%);
+        }
+    }
+    @keyframes pop-in {
+        from {
+            opacity: 0;
+            transform: translateY(-6px) scale(0.97);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+    @keyframes shimmer {
+        0% {
+            background-position: 100% 0;
+        }
+        100% {
+            background-position: -100% 0;
+        }
+    }
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+    body {
+        @apply bg-cream text-slate-800;
+    }
+    ::selection {
+        background: var(--color-brand-200);
+        color: var(--color-brand-950);
+    }
+    :focus-visible {
+        outline-color: var(--color-brand-600);
+    }
+}
+
+/*
+ * Reusable building blocks
+ */
+@layer components {
+    .card {
+        @apply rounded-3xl bg-white p-6 shadow-card ring-1 ring-brand-100/70 transition duration-300;
+    }
+    .card-hover {
+        @apply hover:-translate-y-0.5 hover:shadow-lift;
+    }
+
+    /* Buttons */
+    .btn {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold no-underline transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-60;
+    }
+    .btn-primary {
+        @apply bg-brand-700 text-white shadow-md shadow-brand-700/25 hover:-translate-y-px hover:bg-brand-800 hover:shadow-lg hover:shadow-brand-700/30;
+    }
+    .btn-soft {
+        @apply bg-brand-50 text-brand-700 hover:bg-brand-100;
+    }
+    .btn-outline {
+        @apply border border-slate-300 bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800;
+    }
+    .btn-danger {
+        @apply border border-rose-200 bg-white text-rose-600 hover:bg-rose-50;
+    }
+    .btn-sm {
+        @apply rounded-lg px-3 py-1.5 text-xs;
+    }
+    .btn-lg {
+        @apply px-5 py-3 text-base;
+    }
+
+    /* Form controls */
+    .field {
+        @apply block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-xs outline-none transition duration-200 placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 disabled:bg-slate-50 disabled:text-slate-500;
+    }
+    .field[aria-invalid='true'] {
+        @apply border-rose-500 focus:border-rose-500 focus:ring-rose-500/15;
+    }
+    .field-label {
+        @apply mb-1.5 block text-sm font-semibold text-slate-700;
+    }
+    .field-hint {
+        @apply mt-1.5 text-xs text-slate-500;
+    }
+    select.field,
+    .panel-content select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237347d1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19.5 8.25l-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.8rem center;
+        background-size: 1rem;
+        padding-right: 2.4rem;
+    }
+    .field[type='file']::file-selector-button,
+    .panel-content input[type='file']::file-selector-button {
+        @apply mr-3 cursor-pointer rounded-lg border-0 bg-brand-50 px-3 py-1.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-100;
+    }
+    .field[type='file'] {
+        @apply p-2 text-slate-600;
+    }
+
+    /* Pills / filter tabs */
+    .tab-pill {
+        @apply inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold no-underline ring-1 ring-inset transition duration-200;
+    }
+    .tab-pill-on {
+        @apply bg-brand-700 text-white shadow-md shadow-brand-700/25 ring-brand-700;
+    }
+    .tab-pill-off {
+        @apply bg-white text-slate-600 ring-slate-300 hover:bg-brand-50 hover:text-brand-800 hover:ring-brand-200;
+    }
+
+    /* Page headings used by the redesigned views */
+    .page-title {
+        @apply text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl;
+    }
+    .page-sub {
+        @apply mt-1.5 text-sm leading-relaxed text-slate-500;
+    }
+    .eyebrow {
+        @apply text-xs font-bold uppercase tracking-[0.14em] text-brand-700;
+    }
+    .link-arrow {
+        @apply inline-flex items-center gap-1 text-sm font-semibold text-brand-700 no-underline transition hover:gap-2 hover:text-brand-900;
+    }
+
+    /* Cards that hold a table */
+    .table-wrap {
+        @apply my-4 overflow-x-auto rounded-3xl bg-white shadow-card ring-1 ring-brand-100/70;
+    }
+    .table-wrap > table {
+        @apply my-0 w-full min-w-[640px] border-separate border-spacing-0 bg-transparent text-left text-sm shadow-none ring-0;
+    }
+
+    .skeleton {
+        background: linear-gradient(
+            100deg,
+            var(--color-brand-50) 30%,
+            var(--color-brand-100) 45%,
+            var(--color-brand-50) 60%
+        );
+        background-size: 250% 100%;
+        animation: shimmer 1.4s ease-in-out infinite;
+    }
+
+    /*
+     * Doctor and admin pages are plain HTML (h1, table, form, input, button).
+     * Everything inside .panel-content is styled here, so those pages look
+     * polished without changing any route, field name, @csrf or @method.
+     */
+    .panel-content h1:not([class]) {
+        @apply mb-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl;
+    }
+    .panel-content h2:not([class]) {
+        @apply mb-3 mt-9 text-lg font-extrabold tracking-tight text-slate-900;
+    }
+    .panel-content h3:not([class]) {
+        @apply mb-2 mt-6 font-bold text-slate-900;
+    }
+    .panel-content p:not([class]) {
+        @apply my-3 leading-relaxed text-slate-500;
+    }
+    .panel-content a:not([class]) {
+        @apply font-semibold text-brand-700 transition hover:text-brand-900 hover:underline;
+    }
+
+    /* Tables */
+    .panel-content table {
+        @apply my-4 w-full border-separate border-spacing-0 overflow-hidden rounded-3xl bg-white text-left text-sm shadow-card ring-1 ring-brand-100/70;
+    }
+    .panel-content th {
+        @apply whitespace-nowrap border-b border-slate-200 bg-slate-50 px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500;
+    }
+    .panel-content td {
+        @apply border-b border-slate-100 px-5 py-4 align-middle text-slate-700 transition-colors duration-150;
+    }
+    .panel-content tr:last-child > td {
+        @apply border-b-0;
+    }
+    .panel-content tr:hover > td {
+        @apply bg-brand-50/50;
+    }
+    .panel-content td[colspan] {
+        @apply px-5 py-14 text-center text-sm text-slate-500;
+    }
+    .panel-content td[colspan]::before {
+        content: '';
+        display: block;
+        margin: 0 auto 0.85rem;
+        width: 3.25rem;
+        height: 3.25rem;
+        border-radius: 1rem;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237347d1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.25 13.5h3.86a2.25 2.25 0 012.012 1.244l.256.512a2.25 2.25 0 002.013 1.244h3.218a2.25 2.25 0 002.013-1.244l.256-.512a2.25 2.25 0 012.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 00-2.15-1.588H6.911a2.25 2.25 0 00-2.15 1.588L2.35 13.177a2.25 2.25 0 00-.1.661z'/%3E%3C/svg%3E")
+            center / 1.6rem no-repeat,
+            var(--color-brand-50);
+    }
+    .panel-content td[colspan]:hover {
+        background: transparent;
+    }
+    .panel-content .table-wrap > table {
+        @apply my-0 min-w-[640px] rounded-none shadow-none ring-0;
+    }
+
+    /* Form controls */
+    .panel-content input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
+    .panel-content select,
+    .panel-content textarea {
+        @apply rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs outline-none transition duration-200 placeholder:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 disabled:bg-slate-50 disabled:text-slate-500;
+    }
+    .panel-content select {
+        padding-right: 2.4rem;
+    }
+    .panel-content label > input:not([type='checkbox']):not([type='radio']),
+    .panel-content label > select,
+    .panel-content label > textarea {
+        @apply mt-1.5 block w-full max-w-md;
+    }
+    .panel-content label {
+        @apply text-sm font-semibold text-slate-700;
+    }
+    .panel-content input[type='checkbox'],
+    .panel-content input[type='radio'] {
+        @apply mr-1.5 size-4 accent-brand-700;
+    }
+
+    /* Buttons: primary by default, coral outline when the action is destructive */
+    .panel-content button:not([class]) {
+        @apply inline-flex cursor-pointer items-center justify-center rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand-700/20 transition duration-200 hover:-translate-y-px hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 active:scale-[.97];
+    }
+    .panel-content button[onclick*='confirm']:not([class]),
+    .panel-content form[action$='/reject'] button:not([class]) {
+        @apply border border-rose-200 bg-white text-rose-600 shadow-none hover:bg-rose-50;
+    }
+    .panel-content td form {
+        @apply inline-flex flex-wrap items-center gap-2;
+    }
+    .panel-content td form + form {
+        @apply ml-1;
+    }
+
+    /* Page-level forms become cards.
+       Forms with fields (<p> rows) are stacked; the rest are one inline row. */
+    .panel-content > form {
+        @apply my-5 rounded-3xl bg-white shadow-card ring-1 ring-brand-100/70;
+    }
+    .panel-content > form:has(p) {
+        @apply max-w-xl p-7;
+    }
+    .panel-content > form:not(:has(p)) {
+        @apply flex flex-wrap items-center gap-3 p-4;
+    }
+    .panel-content > form:has(p) p:not([class]) {
+        @apply my-0 mb-5;
+    }
+    .panel-content form > button {
+        @apply mt-2;
+    }
+    .panel-content form > button + a {
+        @apply ml-3;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+.no-scrollbar {
+    scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+/*
+ * Laravel's default pagination view, restyled.
+ * Unlayered on purpose so it wins over the utility classes in that markup.
+ */
+nav[role='navigation'] {
+    margin-top: 1.25rem;
+}
+nav[role='navigation'] p {
+    color: var(--color-slate-500);
+    font-size: 0.8125rem;
+    margin: 0;
+}
+nav[role='navigation'] span.relative.z-0 {
+    box-shadow: none;
+    gap: 0.35rem;
+    align-items: center;
+}
+nav[role='navigation'] a,
+nav[role='navigation'] span[aria-disabled='true'] > span,
+nav[role='navigation'] span[aria-current='page'] > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    margin: 0;
+    padding: 0 0.75rem;
+    border: 1px solid var(--color-slate-200);
+    border-radius: 0.8rem;
+    background: #fff;
+    color: var(--color-slate-600);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+nav[role='navigation'] a:hover {
+    background: var(--color-brand-50);
+    border-color: var(--color-brand-200);
+    color: var(--color-brand-800);
+    text-decoration: none;
+}
+nav[role='navigation'] span[aria-current='page'] > span {
+    background: var(--color-brand-700);
+    border-color: var(--color-brand-700);
+    color: #fff;
+    box-shadow: 0 6px 14px -6px rgb(95 54 181 / 0.6);
+}
+nav[role='navigation'] span[aria-disabled='true'] > span {
+    background: var(--color-slate-50);
+    color: var(--color-slate-400);
+}
+nav[role='navigation'] svg {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
