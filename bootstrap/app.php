@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
         ]);
 
+        $middleware->trustProxies(at: '*');
+
         // Where logged-in users go if they open /login again
         $middleware->redirectUsersTo(function () {
             return match (auth()->user()->role) {
