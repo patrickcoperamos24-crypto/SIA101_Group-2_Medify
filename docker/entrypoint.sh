@@ -22,9 +22,9 @@ until php artisan migrate --force; do
     sleep 5
 done
 
-# Set SEED_DEMO=true for the first deploy only, then remove the variable
-if [ "$SEED_DEMO" = "true" ]; then
-    php artisan db:seed --class=DemoDataSeeder --force
+# Set RUN_SEED=true for the first deploy only, then remove the variable
+if [ "$RUN_SEED" = "true" ]; then
+    php artisan db:seed --force
 fi
 
 php artisan config:cache
