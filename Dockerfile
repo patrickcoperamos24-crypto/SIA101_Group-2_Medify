@@ -26,6 +26,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && a2enconf servername \
     && rm -rf /var/lib/apt/lists/*
 
+# Exactly one Apache MPM must be enabled, or Apache refuses to start
+RUN rm -f /etc/apache2/mods-enabled/mpm_*.load /etc/apache2/mods-enabled/mpm_*.conf \
+    && a2enmod mpm_prefork \
+    && ls /etc/apache2/mods-enabled | grep -i mpm
+
 ENV PORT=8080
 
 COPY docker/ports.conf /etc/apache2/ports.conf

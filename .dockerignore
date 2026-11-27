@@ -13,6 +13,8 @@ public/build
 public/hot
 public/storage
 docs
+medify-deploy
+medify-deploy-fresh
 *.sql
 tests
 phpunit.xml
