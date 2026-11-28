@@ -1,5 +1,4 @@
 # Medify: A Web-Based Clinic Appointment Management System
-# APP URL: https://medifyy.up.railway.app/login
 
 ## Project Description
 
@@ -72,7 +71,7 @@ The main objective of Medify is to develop a web-based system that provides a co
 
 Medify is prepared for deployment using Docker and Railway. Docker is used to package the application and its environment, while Railway provides a platform for hosting the application online.
 
-Deployment configuration may vary depending on the project's final setup.
+APP URL: https://medifyy.up.railway.app/login
 
 ## Project Limitations
 
